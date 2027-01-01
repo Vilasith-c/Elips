@@ -1,0 +1,961 @@
+{
+  "total_chunks": 13876,
+  "phase1_chunks": 6934,
+  "phase2_added": 6942,
+  "phase2_crawl_wall_ms": 12665.3,
+  "num_packages": 28,
+  "chunks_by_package": {
+    "pandas": 2176,
+    "fastapi": 2023,
+    "sqlalchemy": 2010,
+    "pydantic": 1130,
+    "python": 689,
+    "numpy": 617,
+    "alembic": 616,
+    "mypy": 599,
+    "django": 463,
+    "scikit-learn": 446,
+    "aiohttp": 369,
+    "poetry": 355,
+    "pytest": 352,
+    "httpx": 337,
+    "black": 237,
+    "typer": 219,
+    "celery": 178,
+    "werkzeug": 163,
+    "sqlmodel": 157,
+    "ruff": 121,
+    "scipy": 111,
+    "marshmallow": 110,
+    "starlette": 100,
+    "flask": 82,
+    "uvicorn": 73,
+    "requests": 72,
+    "langchain": 41,
+    "uv": 30
+  },
+  "injection_flagged_chunks": 4,
+  "output_path": ".driftguard/scale_corpus/chunks.jsonl",
+  "phase2_pages": [
+    {
+      "url": "https://raw.githubusercontent.com/aio-libs/aiohttp/master/CHANGES.rst",
+      "package": "aiohttp",
+      "backend": "httpx-raw",
+      "duration_ms": 1548.0,
+      "chars": 332116,
+      "chunks_added": 369,
+      "error": null
+    },
+    {
+      "url": "https://docs.sqlalchemy.org/en/20/changelog/changelog_20.html",
+      "package": "alembic",
+      "backend": "httpx-html",
+      "duration_ms": 2830.7,
+      "chars": 395864,
+      "chunks_added": 616,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/psf/black/main/CHANGES.md",
+      "package": "black",
+      "backend": "httpx-raw",
+      "duration_ms": 1967.7,
+      "chars": 127193,
+      "chunks_added": 237,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/celery/celery/main/Changelog.rst",
+      "package": "celery",
+      "backend": "httpx-raw",
+      "duration_ms": 1505.4,
+      "chars": 159944,
+      "chunks_added": 178,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pallets/click/main/CHANGES.rst",
+      "package": "click",
+      "backend": "http-err",
+      "duration_ms": 949.2,
+      "chars": 0,
+      "chunks_added": 0,
+      "error": "Client error '404 Not Found' for url 'https://raw.githubusercontent.com/pallets/click/main/CHANGES.rst'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
+    },
+    {
+      "url": "https://docs.djangoproject.com/en/5.0/releases/2.2/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1089.7,
+      "chars": 26545,
+      "chunks_added": 41,
+      "error": null
+    },
+    {
+      "url": "https://docs.djangoproject.com/en/5.0/releases/3.0/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1442.3,
+      "chars": 31103,
+      "chunks_added": 55,
+      "error": null
+    },
+    {
+      "url": "https://docs.djangoproject.com/en/5.0/releases/3.1/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1480.9,
+      "chars": 37053,
+      "chunks_added": 55,
+      "error": null
+    },
+    {
+      "url": "https://docs.djangoproject.com/en/5.0/releases/3.2/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1541.3,
+      "chars": 35178,
+      "chunks_added": 57,
+      "error": null
+    },
+    {
+      "url": "https://docs.djangoproject.com/en/5.1/releases/5.1/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1222.0,
+      "chars": 23577,
+      "chunks_added": 38,
+      "error": null
+    },
+    {
+      "url": "https://fastapi.tiangolo.com/advanced/custom-response/",
+      "package": "fastapi",
+      "backend": "httpx-html",
+      "duration_ms": 859.9,
+      "chars": 59790,
+      "chunks_added": 72,
+      "error": null
+    },
+    {
+      "url": "https://fastapi.tiangolo.com/advanced/middleware/",
+      "package": "fastapi",
+      "backend": "httpx-html",
+      "duration_ms": 944.4,
+      "chars": 47939,
+      "chunks_added": 54,
+      "error": null
+    },
+    {
+      "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+      "package": "fastapi",
+      "backend": "httpx-html",
+      "duration_ms": 904.2,
+      "chars": 58261,
+      "chunks_added": 65,
+      "error": null
+    },
+    {
+      "url": "https://fastapi.tiangolo.com/tutorial/response-model/",
+      "package": "fastapi",
+      "backend": "httpx-html",
+      "duration_ms": 1422.8,
+      "chars": 67818,
+      "chunks_added": 81,
+      "error": null
+    },
+    {
+      "url": "https://fastapi.tiangolo.com/tutorial/sql-databases/",
+      "package": "fastapi",
+      "backend": "httpx-html",
+      "duration_ms": 1817.6,
+      "chars": 149826,
+      "chunks_added": 110,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pallets/flask/main/CHANGES.rst",
+      "package": "flask",
+      "backend": "httpx-raw",
+      "duration_ms": 1655.0,
+      "chars": 73667,
+      "chunks_added": 82,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/marshmallow-code/marshmallow/dev/CHANGELOG.rst",
+      "package": "marshmallow",
+      "backend": "httpx-raw",
+      "duration_ms": 1484.7,
+      "chars": 98837,
+      "chunks_added": 110,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/python/mypy/master/CHANGELOG.md",
+      "package": "mypy",
+      "backend": "httpx-raw",
+      "duration_ms": 1749.9,
+      "chars": 384551,
+      "chunks_added": 599,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.17.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 1152.7,
+      "chars": 28960,
+      "chunks_added": 59,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.18.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 937.0,
+      "chars": 18959,
+      "chunks_added": 36,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.19.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 986.6,
+      "chars": 22388,
+      "chunks_added": 50,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.20.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 1043.7,
+      "chars": 40063,
+      "chunks_added": 72,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.21.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 1059.5,
+      "chars": 24528,
+      "chunks_added": 43,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.22.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 1287.9,
+      "chars": 21101,
+      "chunks_added": 41,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/user_guide/groupby.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 1556.4,
+      "chars": 79826,
+      "chunks_added": 107,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/user_guide/indexing.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 2191.8,
+      "chars": 102085,
+      "chunks_added": 141,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/user_guide/io.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 3577.8,
+      "chars": 271372,
+      "chunks_added": 368,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/user_guide/merging.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 1236.1,
+      "chars": 41058,
+      "chunks_added": 54,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v0.23.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 2694.6,
+      "chars": 93094,
+      "chunks_added": 123,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v0.24.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 1214.5,
+      "chars": 113003,
+      "chunks_added": 145,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v0.25.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 1709.9,
+      "chars": 68882,
+      "chunks_added": 92,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/python-poetry/poetry/main/CHANGELOG.md",
+      "package": "poetry",
+      "backend": "httpx-raw",
+      "duration_ms": 1980.8,
+      "chars": 213011,
+      "chunks_added": 355,
+      "error": null
+    },
+    {
+      "url": "https://docs.pytest.org/en/stable/deprecations.html",
+      "package": "pytest",
+      "backend": "httpx-html",
+      "duration_ms": 1694.2,
+      "chars": 48540,
+      "chunks_added": 88,
+      "error": null
+    },
+    {
+      "url": "https://docs.python.org/3/whatsnew/3.10.html",
+      "package": "python",
+      "backend": "httpx-html",
+      "duration_ms": 1472.6,
+      "chars": 84289,
+      "chunks_added": 125,
+      "error": null
+    },
+    {
+      "url": "https://docs.python.org/3/whatsnew/3.11.html",
+      "package": "python",
+      "backend": "httpx-html",
+      "duration_ms": 2063.4,
+      "chars": 87893,
+      "chunks_added": 123,
+      "error": null
+    },
+    {
+      "url": "https://docs.python.org/3/whatsnew/3.12.html",
+      "package": "python",
+      "backend": "httpx-html",
+      "duration_ms": 1309.2,
+      "chars": 110434,
+      "chunks_added": 160,
+      "error": null
+    },
+    {
+      "url": "https://docs.python.org/3/whatsnew/3.13.html",
+      "package": "python",
+      "backend": "httpx-html",
+      "duration_ms": 1748.6,
+      "chars": 122580,
+      "chunks_added": 182,
+      "error": null
+    },
+    {
+      "url": "https://docs.python.org/3/whatsnew/3.9.html",
+      "package": "python",
+      "backend": "httpx-html",
+      "duration_ms": 852.0,
+      "chars": 62805,
+      "chunks_added": 99,
+      "error": null
+    },
+    {
+      "url": "https://scikit-learn.org/stable/whats_new/v1.0.html",
+      "package": "scikit-learn",
+      "backend": "httpx-html",
+      "duration_ms": 1412.6,
+      "chars": 51185,
+      "chunks_added": 88,
+      "error": null
+    },
+    {
+      "url": "https://scikit-learn.org/stable/whats_new/v1.1.html",
+      "package": "scikit-learn",
+      "backend": "httpx-html",
+      "duration_ms": 1473.9,
+      "chars": 57793,
+      "chunks_added": 85,
+      "error": null
+    },
+    {
+      "url": "https://scikit-learn.org/stable/whats_new/v1.2.html",
+      "package": "scikit-learn",
+      "backend": "httpx-html",
+      "duration_ms": 1745.4,
+      "chars": 44435,
+      "chunks_added": 81,
+      "error": null
+    },
+    {
+      "url": "https://scikit-learn.org/stable/whats_new/v1.3.html",
+      "package": "scikit-learn",
+      "backend": "httpx-html",
+      "duration_ms": 2473.9,
+      "chars": 41491,
+      "chunks_added": 73,
+      "error": null
+    },
+    {
+      "url": "https://scikit-learn.org/stable/whats_new/v1.4.html",
+      "package": "scikit-learn",
+      "backend": "httpx-html",
+      "duration_ms": 2339.0,
+      "chars": 42821,
+      "chunks_added": 65,
+      "error": null
+    },
+    {
+      "url": "https://scikit-learn.org/stable/whats_new/v1.5.html",
+      "package": "scikit-learn",
+      "backend": "httpx-html",
+      "duration_ms": 2196.2,
+      "chars": 29534,
+      "chunks_added": 54,
+      "error": null
+    },
+    {
+      "url": "https://docs.scipy.org/doc/scipy/release/1.11.0-notes.html",
+      "package": "scipy",
+      "backend": "httpx-html",
+      "duration_ms": 2178.0,
+      "chars": 65642,
+      "chunks_added": 33,
+      "error": null
+    },
+    {
+      "url": "https://docs.scipy.org/doc/scipy/release/1.12.0-notes.html",
+      "package": "scipy",
+      "backend": "httpx-html",
+      "duration_ms": 2108.2,
+      "chars": 61533,
+      "chunks_added": 31,
+      "error": null
+    },
+    {
+      "url": "https://docs.scipy.org/doc/scipy/release/1.13.0-notes.html",
+      "package": "scipy",
+      "backend": "httpx-html",
+      "duration_ms": 2219.4,
+      "chars": 41136,
+      "chunks_added": 20,
+      "error": null
+    },
+    {
+      "url": "https://docs.scipy.org/doc/scipy/release/1.14.0-notes.html",
+      "package": "scipy",
+      "backend": "httpx-html",
+      "duration_ms": 2024.6,
+      "chars": 41090,
+      "chunks_added": 27,
+      "error": null
+    },
+    {
+      "url": "https://docs.sqlalchemy.org/en/20/changelog/changelog_12.html",
+      "package": "sqlalchemy",
+      "backend": "httpx-html",
+      "duration_ms": 2720.8,
+      "chars": 121449,
+      "chunks_added": 193,
+      "error": null
+    },
+    {
+      "url": "https://docs.sqlalchemy.org/en/20/changelog/changelog_13.html",
+      "package": "sqlalchemy",
+      "backend": "httpx-html",
+      "duration_ms": 2010.9,
+      "chars": 146415,
+      "chunks_added": 241,
+      "error": null
+    },
+    {
+      "url": "https://sqlmodel.tiangolo.com/release-notes/",
+      "package": "sqlmodel",
+      "backend": "httpx-html",
+      "duration_ms": 3128.2,
+      "chars": 114538,
+      "chunks_added": 157,
+      "error": null
+    },
+    {
+      "url": "https://www.starlette.io/release-notes/",
+      "package": "starlette",
+      "backend": "httpx-html",
+      "duration_ms": 2441.7,
+      "chars": 54409,
+      "chunks_added": 100,
+      "error": null
+    },
+    {
+      "url": "https://typer.tiangolo.com/release-notes/",
+      "package": "typer",
+      "backend": "httpx-html",
+      "duration_ms": 2285.4,
+      "chars": 150958,
+      "chunks_added": 219,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/astral-sh/uv/main/CHANGELOG.md",
+      "package": "uv",
+      "backend": "httpx-raw",
+      "duration_ms": 1061.6,
+      "chars": 25776,
+      "chunks_added": 30,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pallets/werkzeug/main/CHANGES.rst",
+      "package": "werkzeug",
+      "backend": "httpx-raw",
+      "duration_ms": 1267.0,
+      "chars": 146097,
+      "chunks_added": 163,
+      "error": null
+    }
+  ],
+  "phase1_pages": [
+    {
+      "url": "https://docs.djangoproject.com/en/5.0/releases/4.0/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1842.2,
+      "chars": 33557,
+      "chunks_added": 62,
+      "error": null
+    },
+    {
+      "url": "https://docs.djangoproject.com/en/5.0/releases/4.1/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1283.2,
+      "chars": 33605,
+      "chunks_added": 56,
+      "error": null
+    },
+    {
+      "url": "https://docs.djangoproject.com/en/5.0/releases/4.2/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1121.7,
+      "chars": 27304,
+      "chunks_added": 48,
+      "error": null
+    },
+    {
+      "url": "https://docs.djangoproject.com/en/5.0/releases/5.0/",
+      "package": "django",
+      "backend": "httpx-html",
+      "duration_ms": 1161.8,
+      "chars": 31522,
+      "chunks_added": 51,
+      "error": null
+    },
+    {
+      "url": "https://fastapi.tiangolo.com/tutorial/body/",
+      "package": "fastapi",
+      "backend": "httpx-html",
+      "duration_ms": 1190.1,
+      "chars": 51885,
+      "chunks_added": 59,
+      "error": null
+    },
+    {
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/",
+      "package": "fastapi",
+      "backend": "httpx-html",
+      "duration_ms": 1286.6,
+      "chars": 55924,
+      "chunks_added": 67,
+      "error": null
+    },
+    {
+      "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/",
+      "package": "fastapi",
+      "backend": "httpx-html",
+      "duration_ms": 1586.4,
+      "chars": 89142,
+      "chunks_added": 74,
+      "error": null
+    },
+    {
+      "url": "https://www.python-httpx.org/advanced/authentication/",
+      "package": "httpx",
+      "backend": "httpx-html",
+      "duration_ms": 1212.1,
+      "chars": 15875,
+      "chunks_added": 19,
+      "error": null
+    },
+    {
+      "url": "https://www.python-httpx.org/advanced/clients/",
+      "package": "httpx",
+      "backend": "httpx-html",
+      "duration_ms": 1774.1,
+      "chars": 18939,
+      "chunks_added": 25,
+      "error": null
+    },
+    {
+      "url": "https://www.python-httpx.org/advanced/ssl/",
+      "package": "httpx",
+      "backend": "httpx-html",
+      "duration_ms": 854.2,
+      "chars": 11009,
+      "chunks_added": 18,
+      "error": null
+    },
+    {
+      "url": "https://www.python-httpx.org/advanced/timeouts/",
+      "package": "httpx",
+      "backend": "httpx-html",
+      "duration_ms": 1191.2,
+      "chars": 10240,
+      "chunks_added": 14,
+      "error": null
+    },
+    {
+      "url": "https://www.python-httpx.org/async/",
+      "package": "httpx",
+      "backend": "httpx-html",
+      "duration_ms": 1380.3,
+      "chars": 14551,
+      "chunks_added": 23,
+      "error": null
+    },
+    {
+      "url": "https://www.python-httpx.org/exceptions/",
+      "package": "httpx",
+      "backend": "httpx-html",
+      "duration_ms": 1177.2,
+      "chars": 11640,
+      "chunks_added": 15,
+      "error": null
+    },
+    {
+      "url": "https://www.python-httpx.org/quickstart/",
+      "package": "httpx",
+      "backend": "httpx-html",
+      "duration_ms": 1160.9,
+      "chars": 23161,
+      "chunks_added": 32,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/numpy_2_0_migration_guide.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 1183.3,
+      "chars": 22189,
+      "chunks_added": 33,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.23.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 1004.9,
+      "chars": 18524,
+      "chunks_added": 33,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.24.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 766.8,
+      "chars": 22675,
+      "chunks_added": 42,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.25.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 955.5,
+      "chars": 26268,
+      "chunks_added": 50,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/1.26.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 986.5,
+      "chars": 13909,
+      "chunks_added": 22,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/2.0.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 1273.0,
+      "chars": 59038,
+      "chunks_added": 105,
+      "error": null
+    },
+    {
+      "url": "https://numpy.org/doc/stable/release/2.1.0-notes.html",
+      "package": "numpy",
+      "backend": "httpx-html",
+      "duration_ms": 1071.1,
+      "chars": 17532,
+      "chunks_added": 31,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v1.0.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 1622.0,
+      "chars": 73958,
+      "chunks_added": 98,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v1.1.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 2229.1,
+      "chars": 76586,
+      "chunks_added": 101,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v1.2.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 2448.2,
+      "chars": 62113,
+      "chunks_added": 82,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v1.3.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 2166.4,
+      "chars": 79714,
+      "chunks_added": 104,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v1.4.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 2480.8,
+      "chars": 74724,
+      "chunks_added": 97,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v2.1.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 2178.5,
+      "chars": 70011,
+      "chunks_added": 92,
+      "error": null
+    },
+    {
+      "url": "https://pandas.pydata.org/docs/whatsnew/v2.2.0.html",
+      "package": "pandas",
+      "backend": "httpx-html",
+      "duration_ms": 1990.2,
+      "chars": 56847,
+      "chunks_added": 76,
+      "error": null
+    },
+    {
+      "url": "https://docs.pydantic.dev/1.10/usage/exporting_models/",
+      "package": "pydantic",
+      "backend": "httpx-html",
+      "duration_ms": 1836.3,
+      "chars": 9161,
+      "chunks_added": 16,
+      "error": null
+    },
+    {
+      "url": "https://docs.pydantic.dev/1.10/usage/model_config/",
+      "package": "pydantic",
+      "backend": "httpx-html",
+      "duration_ms": 1149.6,
+      "chars": 9072,
+      "chunks_added": 14,
+      "error": null
+    },
+    {
+      "url": "https://docs.pydantic.dev/1.10/usage/validators/",
+      "package": "pydantic",
+      "backend": "httpx-html",
+      "duration_ms": 1033.4,
+      "chars": 6679,
+      "chunks_added": 12,
+      "error": null
+    },
+    {
+      "url": "https://docs.pydantic.dev/latest/concepts/fields/",
+      "package": "pydantic",
+      "backend": "httpx-html",
+      "duration_ms": 1404.8,
+      "chars": 27690,
+      "chunks_added": 37,
+      "error": null
+    },
+    {
+      "url": "https://docs.pydantic.dev/latest/concepts/json_schema/",
+      "package": "pydantic",
+      "backend": "httpx-html",
+      "duration_ms": 1470.5,
+      "chars": 44154,
+      "chunks_added": 58,
+      "error": null
+    },
+    {
+      "url": "https://docs.pydantic.dev/latest/concepts/models/",
+      "package": "pydantic",
+      "backend": "httpx-html",
+      "duration_ms": 1608.0,
+      "chars": 58502,
+      "chunks_added": 78,
+      "error": null
+    },
+    {
+      "url": "https://docs.pydantic.dev/latest/concepts/pydantic_settings/",
+      "package": "pydantic",
+      "backend": "httpx-html",
+      "duration_ms": 2040.0,
+      "chars": 128913,
+      "chunks_added": 175,
+      "error": null
+    },
+    {
+      "url": "https://docs.pydantic.dev/latest/concepts/serialization/",
+      "package": "pydantic",
+      "backend": "httpx-html",
+      "duration_ms": 1419.2,
+      "chars": 31270,
+      "chunks_added": 46,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pydantic/pydantic/main/HISTORY.md",
+      "package": "pydantic",
+      "backend": "httpx-raw",
+      "duration_ms": 1657.4,
+      "chars": 351096,
+      "chunks_added": 517,
+      "error": null
+    },
+    {
+      "url": "https://docs.pytest.org/en/stable/changelog.html",
+      "package": "pytest",
+      "backend": "httpx-html",
+      "duration_ms": 2173.3,
+      "chars": 446796,
+      "chunks_added": 264,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/psf/requests/main/HISTORY.md",
+      "package": "requests",
+      "backend": "httpx-raw",
+      "duration_ms": 1205.6,
+      "chars": 64541,
+      "chunks_added": 72,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/astral-sh/ruff/main/CHANGELOG.md",
+      "package": "ruff",
+      "backend": "httpx-raw",
+      "duration_ms": 892.2,
+      "chars": 86094,
+      "chunks_added": 121,
+      "error": null
+    },
+    {
+      "url": "https://docs.sqlalchemy.org/en/20/changelog/changelog_14.html",
+      "package": "sqlalchemy",
+      "backend": "httpx-html",
+      "duration_ms": 2499.1,
+      "chars": 341645,
+      "chunks_added": 526,
+      "error": null
+    },
+    {
+      "url": "https://docs.sqlalchemy.org/en/20/changelog/changelog_20.html",
+      "package": "sqlalchemy",
+      "backend": "httpx-html",
+      "duration_ms": 2640.9,
+      "chars": 395864,
+      "chunks_added": 616,
+      "error": null
+    },
+    {
+      "url": "https://docs.sqlalchemy.org/en/20/changelog/migration_14.html",
+      "package": "sqlalchemy",
+      "backend": "httpx-html",
+      "duration_ms": 1126.2,
+      "chars": 138413,
+      "chunks_added": 180,
+      "error": null
+    },
+    {
+      "url": "https://docs.sqlalchemy.org/en/20/changelog/migration_20.html",
+      "package": "sqlalchemy",
+      "backend": "httpx-html",
+      "duration_ms": 1096.9,
+      "chars": 92699,
+      "chunks_added": 132,
+      "error": null
+    },
+    {
+      "url": "https://docs.sqlalchemy.org/en/20/changelog/whatsnew_20.html",
+      "package": "sqlalchemy",
+      "backend": "httpx-html",
+      "duration_ms": 1435.5,
+      "chars": 92463,
+      "chunks_added": 122,
+      "error": null
+    },
+    {
+      "url": "https://raw.githubusercontent.com/encode/starlette/master/docs/release-notes.md",
+      "package": "starlette",
+      "backend": "http-err",
+      "duration_ms": 1023.9,
+      "chars": 0,
+      "chunks_added": 0,
+      "error": "Client error '404 Not Found' for url 'https://raw.githubusercontent.com/encode/starlette/master/docs/release-notes.md'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/encode/uvicorn/master/CHANGELOG.md",
+      "package": "uvicorn",
+      "backend": "httpx-raw",
+      "duration_ms": 1073.0,
+      "chars": 27972,
+      "chunks_added": 73,
+      "error": null
+    }
+  ]
+}

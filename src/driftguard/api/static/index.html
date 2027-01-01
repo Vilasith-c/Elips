@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DriftGuard AI — Dependency Migration Intelligence</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1>DriftGuard AI <span class="badge blood">Hybrid Python + Blood Stack</span></h1>
+    <div id="statusBadges" class="row"><span class="badge">Loading…</span></div>
+  </header>
+  <nav>
+    <button class="tab active" data-tab="migrate">Migration Workspace</button>
+    <button class="tab" data-tab="rag">VersionRAG Search Lab</button>
+    <button class="tab" data-tab="resolver">Dependency Resolver</button>
+    <button class="tab" data-tab="apidiff">API Signature Diff</button>
+    <button class="tab" data-tab="bench">DriftBench Ablations</button>
+    <button class="tab" data-tab="traces">Agent Traces (OTel)</button>
+    <input id="apiToken" type="password" placeholder="Optional Bearer token" autocomplete="off" />
+  </nav>
+  <main>
+    <section id="tab-migrate">
+      <div class="row">
+        <button id="btnMigHttpx" class="primary">Run HTTPX 0.27 → 0.28 Time Machine</button>
+        <button id="btnMigPyd" class="primary">Run Pydantic V1 → V2 Time Machine</button>
+        <button id="btnExportHttpx" class="secondary">Export PR Bundle</button>
+        <span id="migStatus" class="muted"></span>
+      </div>
+      <div id="migOutput"></div>
+    </section>
+
+    <section id="tab-rag" class="hidden">
+      <div class="row">
+        <input id="ragQ" class="grow" value="AsyncClient app=app TypeError" />
+        <select id="ragPkg">
+          <option value="">All packages</option>
+          <option value="httpx" selected>httpx</option>
+          <option value="pydantic">pydantic</option>
+          <option value="fastapi">fastapi</option>
+          <option value="pandas">pandas</option>
+          <option value="langchain">langchain</option>
+        </select>
+        <input id="ragTgt" class="ver-input" value="0.28.0" placeholder="target ver" />
+        <select id="ragMode">
+          <option value="version_aware_hybrid">version_aware_hybrid</option>
+          <option value="hybrid_rrf">hybrid_rrf</option>
+          <option value="bm25">bm25</option>
+          <option value="dense">dense</option>
+        </select>
+        <button id="btnSearch" class="primary">Search + Explain</button>
+      </div>
+      <div id="ragOutput"></div>
+    </section>
+
+    <section id="tab-resolver" class="hidden">
+      <div class="row">
+        <select id="resFormat">
+          <option value="requirements">requirements.txt</option>
+          <option value="pyproject">pyproject.toml</option>
+        </select>
+        <button id="btnResolve" class="primary">Check Conflicts (PyPI)</button>
+        <span id="resStatus" class="muted"></span>
+      </div>
+      <textarea id="resInput">google-genai==1.0.0
+websockets==12.0.0
+httpx==0.28.0</textarea>
+      <div id="resOutput"></div>
+    </section>
+
+    <section id="tab-apidiff" class="hidden">
+      <div class="row">
+        <button id="btnDiff" class="primary">Compare Public API Signatures</button>
+      </div>
+      <div class="two-col">
+        <textarea id="diffOld">class AsyncClient:
+    def __init__(self, app=None, base_url=""):
+        pass
+
+def fetch(url, timeout=5.0):
+    return url</textarea>
+        <textarea id="diffNew">class AsyncClient:
+    def __init__(self, transport=None, base_url=""):
+        pass
+
+async def fetch(url, timeout):
+    return url</textarea>
+      </div>
+      <div id="diffOutput"></div>
+    </section>
+
+    <section id="tab-bench" class="hidden">
+      <div class="row">
+        <button id="btnBench" class="primary">Run Full DriftBench Ablation Suite</button>
+        <span id="benchStatus" class="muted"></span>
+      </div>
+      <div id="benchOutput"></div>
+    </section>
+
+    <section id="tab-traces" class="hidden">
+      <div class="row">
+        <button id="btnTraces" class="primary">Refresh Traces</button>
+      </div>
+      <div id="traceOutput"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

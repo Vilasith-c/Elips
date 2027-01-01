@@ -1,0 +1,53 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# DriftGuard runtime state (caches, SQLite/BloodDB DBs, traces, crawled corpora)
+.driftguard/
+*.sqlite
+*.sqlite3
+*.db
+*.bdb
+
+# Secrets & local environment files
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+credentials.json
+credentials.*.json
+*.secret
+*.log
+*.bak
+*.tmp
+
+# Local multi-agent orchestration & machine-specific editor hooks
+.agents/
+.claude/
+.codex/
+.roo/
+.roomodes
+.board/
+AGENTS.md
+CLAUDE.md
+scripts/run_coagents.py
+
+# OS / editor
+.DS_Store
+Thumbs.db

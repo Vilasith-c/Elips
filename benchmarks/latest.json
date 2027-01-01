@@ -1,0 +1,105 @@
+{
+  "retrieval_ablations": [
+    {
+      "mode": "dense",
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.2987,
+      "mrr": 0.9615,
+      "ndcg_at_10": 0.9716,
+      "stale_version_rate": 0.2973,
+      "p95_latency_ms": 131.374
+    },
+    {
+      "mode": "bm25",
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.2987,
+      "mrr": 0.9231,
+      "ndcg_at_10": 0.9432,
+      "stale_version_rate": 0.2973,
+      "p95_latency_ms": 1.4
+    },
+    {
+      "mode": "hybrid_rrf",
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.2987,
+      "mrr": 0.9231,
+      "ndcg_at_10": 0.9432,
+      "stale_version_rate": 0.2973,
+      "p95_latency_ms": 1.26
+    },
+    {
+      "mode": "version_aware_hybrid",
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.3846,
+      "mrr": 1.0,
+      "ndcg_at_10": 1.0,
+      "stale_version_rate": 0.0,
+      "p95_latency_ms": 7.332
+    }
+  ],
+  "time_machine_e2e": [
+    {
+      "case": "httpx-0.27-to-0.28",
+      "state": "human_approval",
+      "affected_file_recall": 1.0,
+      "affected_files": [
+        "client_factory.py"
+      ],
+      "transitive_dependents": [
+        "service.py",
+        "test_service.py"
+      ],
+      "findings": 2,
+      "patches": 2,
+      "attempts": 2,
+      "tests_before": "0/3",
+      "tests_after_initial": "2/3",
+      "tests_after_final": "3/3",
+      "duration_ms": 10454.56,
+      "prefix_cache_hits": 1,
+      "injection_flagged_docs": 0
+    },
+    {
+      "case": "pydantic-1.10-to-2.0",
+      "state": "human_approval",
+      "affected_file_recall": 1.0,
+      "affected_files": [
+        "schemas.py"
+      ],
+      "transitive_dependents": [
+        "service.py",
+        "test_schemas.py"
+      ],
+      "findings": 4,
+      "patches": 1,
+      "attempts": 1,
+      "tests_before": "0/1",
+      "tests_after_initial": "2/2",
+      "tests_after_final": "2/2",
+      "duration_ms": 6969.73,
+      "prefix_cache_hits": 0,
+      "injection_flagged_docs": 0
+    },
+    {
+      "case": "fastapi-0.95-to-0.115",
+      "state": "human_approval",
+      "affected_file_recall": 1.0,
+      "affected_files": [
+        "routes.py"
+      ],
+      "transitive_dependents": [
+        "test_routes.py"
+      ],
+      "findings": 1,
+      "patches": 1,
+      "attempts": 1,
+      "tests_before": "1/2",
+      "tests_after_initial": "2/2",
+      "tests_after_final": "2/2",
+      "duration_ms": 8149.83,
+      "prefix_cache_hits": 0,
+      "injection_flagged_docs": 0
+    }
+  ],
+  "ci_eval_gate_passed": true
+}

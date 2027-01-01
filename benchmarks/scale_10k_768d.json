@@ -1,0 +1,39 @@
+{
+  "dataset": {
+    "docs": 10000,
+    "dim": 768,
+    "queries": 25,
+    "platform": "WSL2 Ubuntu / Ryzen 7 7735HS"
+  },
+  "official_blooddb_m4_reference": {
+    "vector_search_10k_768d_p95_ms": 14.08,
+    "point_get_1gib_p95_ms": 2.01,
+    "snapshot_delta_bytes": 4608
+  },
+  "blooddb_0_9_0_wsl2": {
+    "ingest_ms": 7491.54,
+    "db_size_mb": 32.63,
+    "snapshot_ms": 2.89,
+    "snapshot_delta_bytes": 4546,
+    "vector_search_p50_ms": 27.709,
+    "vector_search_p95_ms": 32.799,
+    "vector_search_p99_ms": 36.75,
+    "point_get_p50_ms": 2.692,
+    "point_get_p95_ms": 3.053,
+    "hybrid_filtered_p50_ms": 43.339,
+    "hybrid_filtered_p95_ms": 46.532
+  },
+  "sqlite_pure_python_wsl2": {
+    "ingest_ms": 345.39,
+    "db_size_mb": 39.35,
+    "snapshot_ms": 0.18,
+    "vector_search_p50_ms": 512.768,
+    "vector_search_p95_ms": 574.712,
+    "point_get_p50_ms": 0.018,
+    "point_get_p95_ms": 0.056
+  },
+  "numpy_in_memory_wsl2": {
+    "vector_search_p50_ms": null,
+    "vector_search_p95_ms": null
+  }
+}

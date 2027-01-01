@@ -1,0 +1,41 @@
+name: DriftGuard AI CI & Security Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+
+      - name: Set up uv & Python 3.11
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          uv venv .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+
+      - name: Lint & SAST (Ruff + Bandit)
+        run: |
+          .venv/bin/python -m ruff check src tests
+          uvx bandit -r src -ll
+
+      - name: Supply-chain CVE scan (pip-audit)
+        run: uvx pip-audit --path .venv/lib/python3.11/site-packages
+
+      - name: Unit & Integration Tests
+        run: .venv/bin/python -m pytest -v
+
+      - name: DriftBench CI Eval Gate
+        run: .venv/bin/driftguard bench

@@ -1,0 +1,166 @@
+{
+  "corpus_chunks": 2346,
+  "ingest_ms": 6420.5,
+  "all_25_queries": [
+    {
+      "mode": "dense",
+      "queries": 25,
+      "hit_at_1": 0.52,
+      "recall_at_5": 0.6,
+      "precision_at_5": 0.12,
+      "max_possible_p5": 0.2,
+      "mrr": 0.538,
+      "ndcg_at_10": 0.5527,
+      "stale_version_rate": 0.4133,
+      "p50_latency_ms": 91.482,
+      "p95_latency_ms": 533.781
+    },
+    {
+      "mode": "bm25",
+      "queries": 25,
+      "hit_at_1": 0.6,
+      "recall_at_5": 0.68,
+      "precision_at_5": 0.136,
+      "max_possible_p5": 0.2,
+      "mrr": 0.6467,
+      "ndcg_at_10": 0.6819,
+      "stale_version_rate": 0.4267,
+      "p50_latency_ms": 77.375,
+      "p95_latency_ms": 512.066
+    },
+    {
+      "mode": "hybrid_rrf",
+      "queries": 25,
+      "hit_at_1": 0.56,
+      "recall_at_5": 0.72,
+      "precision_at_5": 0.144,
+      "max_possible_p5": 0.2,
+      "mrr": 0.612,
+      "ndcg_at_10": 0.647,
+      "stale_version_rate": 0.3733,
+      "p50_latency_ms": 77.036,
+      "p95_latency_ms": 726.936
+    },
+    {
+      "mode": "version_aware_hybrid",
+      "queries": 25,
+      "hit_at_1": 0.64,
+      "recall_at_5": 0.8,
+      "precision_at_5": 0.16,
+      "max_possible_p5": 0.2,
+      "mrr": 0.7167,
+      "ndcg_at_10": 0.7562,
+      "stale_version_rate": 0.04,
+      "p50_latency_ms": 67.047,
+      "p95_latency_ms": 288.376
+    }
+  ],
+  "standard_13_queries": [
+    {
+      "mode": "dense",
+      "queries": 13,
+      "hit_at_1": 0.9231,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.2,
+      "max_possible_p5": 0.2,
+      "mrr": 0.9385,
+      "ndcg_at_10": 0.9528,
+      "stale_version_rate": 0.3333,
+      "p50_latency_ms": 78.275,
+      "p95_latency_ms": 528.67
+    },
+    {
+      "mode": "bm25",
+      "queries": 13,
+      "hit_at_1": 0.9231,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.2,
+      "max_possible_p5": 0.2,
+      "mrr": 0.9615,
+      "ndcg_at_10": 0.9716,
+      "stale_version_rate": 0.4103,
+      "p50_latency_ms": 77.404,
+      "p95_latency_ms": 649.397
+    },
+    {
+      "mode": "hybrid_rrf",
+      "queries": 13,
+      "hit_at_1": 0.9231,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.2,
+      "max_possible_p5": 0.2,
+      "mrr": 0.9487,
+      "ndcg_at_10": 0.9615,
+      "stale_version_rate": 0.3333,
+      "p50_latency_ms": 101.457,
+      "p95_latency_ms": 723.47
+    },
+    {
+      "mode": "version_aware_hybrid",
+      "queries": 13,
+      "hit_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 0.2,
+      "max_possible_p5": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_10": 1.0,
+      "stale_version_rate": 0.0,
+      "p50_latency_ms": 92.781,
+      "p95_latency_ms": 369.905
+    }
+  ],
+  "hard_paraphrased_12_queries": [
+    {
+      "mode": "dense",
+      "queries": 12,
+      "hit_at_1": 0.0833,
+      "recall_at_5": 0.1667,
+      "precision_at_5": 0.0333,
+      "max_possible_p5": 0.2,
+      "mrr": 0.1042,
+      "ndcg_at_10": 0.1192,
+      "stale_version_rate": 0.5,
+      "p50_latency_ms": 104.074,
+      "p95_latency_ms": 819.404
+    },
+    {
+      "mode": "bm25",
+      "queries": 12,
+      "hit_at_1": 0.25,
+      "recall_at_5": 0.3333,
+      "precision_at_5": 0.0667,
+      "max_possible_p5": 0.2,
+      "mrr": 0.3056,
+      "ndcg_at_10": 0.3682,
+      "stale_version_rate": 0.4444,
+      "p50_latency_ms": 113.252,
+      "p95_latency_ms": 700.038
+    },
+    {
+      "mode": "hybrid_rrf",
+      "queries": 12,
+      "hit_at_1": 0.1667,
+      "recall_at_5": 0.4167,
+      "precision_at_5": 0.0833,
+      "max_possible_p5": 0.2,
+      "mrr": 0.2472,
+      "ndcg_at_10": 0.3063,
+      "stale_version_rate": 0.4167,
+      "p50_latency_ms": 109.613,
+      "p95_latency_ms": 782.135
+    },
+    {
+      "mode": "version_aware_hybrid",
+      "queries": 12,
+      "hit_at_1": 0.25,
+      "recall_at_5": 0.5833,
+      "precision_at_5": 0.1167,
+      "max_possible_p5": 0.2,
+      "mrr": 0.4097,
+      "ndcg_at_10": 0.4921,
+      "stale_version_rate": 0.0833,
+      "p50_latency_ms": 97.007,
+      "p95_latency_ms": 398.6
+    }
+  ]
+}
