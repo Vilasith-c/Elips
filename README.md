@@ -1,135 +1,243 @@
-# DriftGuard AI
+<div align="center">
 
-**Version-aware dependency migration & compatibility intelligence platform** — Hybrid **Python (`ast` / `LibCST` / `NetworkX` / `FastAPI` / `pytest`)** core paired with **Blood systems stack** hot-path adapters (`blood-browser-0.1.10`, `BloodDB v0.9.0`, `llama.blood`, `blood-gateway`).
+# DriftGuard AI (Elips)
 
-> Full architecture & roadmap: [ARCHITECTURE.md](ARCHITECTURE.md)  
-> Sourced research archive (papers, arXiv IDs, repos, benchmarks): [research/README.md](research/README.md)
+**Deterministic-first Python dependency migration engine with version-aware hybrid RAG, scope-aware LibCST codemods, and `$0` local-first execution.**
 
-## Features
+[![Version](https://img.shields.io/badge/version-2.0.0-0969da?style=flat-square)](https://github.com/Vilasith-c/Elips/releases/tag/v2.0.0)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/pytest-133%20passing-2da44e?style=flat-square)](tests/)
+[![Cost](https://img.shields.io/badge/default%20LLM%20cost-%240%20free--only-6f42c1?style=flat-square)](src/driftguard/gateway/router.py)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
 
-- **Deterministic-First Migration Pipeline** (`Agentless` + `RepairAgent` FSM):
-  1. Live PyPI JSON / GitHub Releases metadata (`as_of_date` temporal freezing) + **`blood-browser-0.1.10`** Markdown doc crawler (WSL2, zero Chromium)
-  2. Python `ast` symbol extraction + Aider-style RepoMap + `NetworkX` ego-graph blast radius (`RepoGraph`)
-  3. **Version-Aware Hybrid RAG**: `VersionRAG` lineage filter + BM25 + code-aware dense vectors + graph boost + **Reciprocal Rank Fusion (`k=60`)** + transparent rank explanations (`--explain`)
-  4. **LibCST Codemods** preserving comments & formatting across **7 Python libraries** (`HTTPX`, `Pydantic V1→V2` incl. `ConfigDict`/`pre=True → mode='before'`/`@classmethod`, structural **`FastAPI @app.on_event → lifespan`**, `Pandas 2.0`, `LangChain`, `NumPy 2.0`, plus `SQLAlchemy 2.0` detection) in **topological dependency order**, with AST-gated Tier-2 LLM fallback
-  5. **Isolated `pytest` Validation Sandbox** (scrubbed env, temp copy, optional Docker `--network none`) + bounded review/repair loop (`≤ 3` retries) → human approval
-- **Zero-PyTorch Minimal Footprint**: `int8` scalar-quantized vectors (**~4× smaller storage, 100% fidelity**), content-hash incremental embedding cache (**36 ms re-ingest on 2,346 chunks**), `bm25s`, **`Model2Vec` (`minishlab/potion-retrieval-32M` / `potion-base-8M`)**, and `FastEmbed` INT8 ONNX
-- **Cross-Platform & Agent-Ready**: Graceful `httpx` + stdlib HTML→Markdown fallback with per-hop SSRF redirect validation & 2 MB cap when WSL2 `blood-browser` is absent, zero-dependency JSON-RPC 2.0 stdio **MCP server** (`driftguard mcp`), and lean non-root **`Dockerfile`**
-- **Fast Inference Gateway**: Prefix-ordered prompt assembly (`SGLang RadixAttention` / `llama.blood` shared KV cache) routing `llama.blood` → OpenRouter → deterministic local fallback
-- **Branching Versioned Store**: SQLite + FTS5 copy-on-write branches & snapshots + native `BloodDB v0.9.0` (`.bdb`) WSL2 adapter
-- **Security & LLMOps**: Gitleaks-style secret redaction (incl. `ANTHROPIC_KEY`/`OPENROUTER_KEY`/`HF_TOKEN`), `BIPIA`/`SecAlign` indirect prompt injection flagging & `<untrusted_doc>` wrapping, **pre-execution** AST+regex CWE patch gate (`eval`/`exec`/`os.system`/`shell=True`/`verify=False`/`yaml.load`/`getattr`), slopsquatting import checks, and OpenTelemetry `gen_ai.*` JSONL traces (Langfuse OTLP ready)
-- **DriftBench & Web Dashboard**: Runnable historical migration fixtures, retrieval ablations (`dense`, `bm25`, `hybrid_rrf`, `version_aware_hybrid`), CI eval gate, and zero-build dark-mode FastAPI dashboard
+[Quick Start](#quick-start) · [Architecture](#architecture) · [Usage](#usage) · [Benchmarks](#benchmarks) · [Security](#security--isolation) · [Limitations](#known-limitations)
+
+</div>
+
+---
+
+DriftGuard AI investigates breaking Python dependency upgrades, identifies affected symbols across your repository, retrieves version-filtered release notes and migration docs, generates comment-preserving LibCST patches, and validates them in an isolated sandbox before human review. It is designed for Python engineers who want **repeatable, inspectable migrations without paying for blind whole-file LLM rewrites**.
+
+## Table of Contents
+
+- [What's New in v2.0.0](#whats-new-in-v200)
+- [Supported Libraries](#supported-libraries)
+- [Architecture](#architecture)
+- [Quick Start](#quick-start)
+- [Usage](#usage)
+- [Benchmarks](#benchmarks)
+- [Security & Isolation](#security--isolation)
+- [Known Limitations](#known-limitations)
+- [Project Layout](#project-layout)
+- [Contributing & Verification](#contributing--verification)
+- [Maintainers & License](#maintainers--license)
+
+## What's New in v2.0.0
+
+- **Scope-Aware LibCST Engine (`scoped.py`):** Replaced broad name matching with import/binding/inheritance resolution, shared `PreparedMigration` plan reuse (cuts rewrite time dramatically inside workflow runs), and support for unambiguous `@property` / `@cached_property` receivers on `RootModel` migrations.
+- **FastAPI App-Factory Support:** Refactored `FastAPITransformer` to convert `@app.on_event("startup" / "shutdown")` inside factory functions (e.g., `def create_app():`) as well as module scope.
+- **Detector / Codemod Parity:** Fixed detection gaps for `sqlalchemy.orm.declarative_base` and `iterrows()` helper functions calling `.iteritems()`.
+- **Secret-Redacting Free-Only Gateway:** `InferenceGateway.complete()` now independently redacts **both** `shared_prefix` and `task_suffix` before sending prompts to `llama.blood` or OpenRouter, and defaults to `openrouter/free` (`allow_paid_models=False`).
+- **Docker No-Fallback Hardening:** Requesting Docker isolation (`use_docker_sandbox=True`) refuses host execution if Docker is absent and runs containers with `--network none --security-opt no-new-privileges --cap-drop ALL --pids-limit 64 --memory 512m`.
+- **Corpus Label Guard:** Added `validate_doc_package_label()` to reject mislabeled ingestion URLs (e.g., `alembic` tagged onto `docs.sqlalchemy.org`).
+- **Reproducible Real-World PR Suite & Reports:** Added an 18-PR GitHub migration harness and full audit reports in [benchmarks/](benchmarks/) with explicit contamination, harness-bug, and container-isolation disclosures.
+
+## Supported Libraries
+
+| Library | Upgrade Scope | Notes |
+|---|---|---|
+| **Pydantic** | `1.10 → 2.x` | `.dict()`, `.json()`, `.parse_obj()`, `.parse_raw()`, `.schema()`, `.construct()`, `.from_orm()`, `class Config → ConfigDict`, `@validator` / `@root_validator`, `each_item=True`, `Field(regex= / const=)`, `RootModel` (incl. `@property` `self.__root__`), `__fields__` |
+| **HTTPX** | `0.27 → 0.28` | `app=` → `transport=ASGITransport(app=...)`, `proxies=` → `proxy=`, compact JSON test repair |
+| **FastAPI** | `0.90 → 0.115+` | `@app.on_event("startup"/"shutdown") → lifespan` (module & factory functions), `Query/Path/Body/Header/Cookie(regex= → pattern=)` |
+| **NumPy** | `1.23 → 2.x` | Removed aliases (`np.float_`, `np.Inf`, `np.NaN`, `np.product`, `np.unicode_`, `np.string_`, `np.row_stack`, etc.), builtin scalar aliases, `np.cast[dtype](x)`, `arr.ptp()`, `np.NINF`/`PINF` |
+| **Pandas** | `1.5 → 2.x` | `.iteritems() → .items()`; detects `.append()` for manual review |
+| **SQLAlchemy** | `1.4 → 2.0` | `declarative_base()` (`ext.declarative` & `orm`) → `DeclarativeBase`, simple `session.query(Model).all()/.first()` → `session.scalars(select(Model))...` |
+| **LangChain** | `0.1 → 0.3` | `ChatOpenAI` import move to `langchain_openai`; detects legacy `.run()` for review |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Repo["Target Python Repo"] --> AST["AST Parser & RepoGraph"]
+    Docs["PyPI / Releases / Docs<br/>(blood-browser or httpx)"] --> Guard["Label + Prompt-Injection<br/>Guard"]
+    Guard --> Store["Versioned Store<br/>(SQLite FTS5 / BloodDB)"]
+    AST --> Rules["Scoped LibCST<br/>Detector & Planner"]
+    Store --> RAG["Version-Aware Hybrid RAG<br/>(BM25F + int8 Vectors + Gate)"]
+    Rules --> Patch["LibCST Codemods<br/>(+ optional free LLM fallback)"]
+    RAG --> Patch
+    Patch --> Sec["AST + Regex CWE Gate<br/>& Secret Redaction"]
+    Sec --> Sbx["Isolated Sandbox<br/>(Docker --network none)"]
+    Sbx --> Review["Human Approval<br/>(CLI / Web UI / MCP)"]
+```
+
+- Core design & module details: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Sourced literature, arXiv papers & threat models: [research/README.md](research/README.md)
 
 ## Quick Start
 
+Requires **Python 3.11+** (tested on Windows 11, Python 3.11.15). Optional WSL2 adapters (`blood-browser-0.1.10`, `BloodDB v0.9.0`, `llama.blood`) degrade gracefully when absent.
+
 ```powershell
-# Setup with uv (Python 3.11+)
+# 1. Install with uv (editable + dev tools)
 uv venv --python 3.11 .venv
 uv pip install --python .venv\Scripts\python.exe -e ".[dev]"
 
-# Verify lint & tests
+# Optional: fast local retrieval embeddings (Model2Vec + bm25s, zero PyTorch)
+uv pip install --python .venv\Scripts\python.exe -e ".[fast]"
+
+# 2. Verify lint & test suite (no API keys required)
 .venv\Scripts\python.exe -m ruff check src tests
-.venv\Scripts\python.exe -m pytest -v
+.venv\Scripts\python.exe -m pytest -q
 
-# Check Blood stack & store health
+# 3. Check local stack & gateway health
 .venv\Scripts\driftguard.exe health
-
-# Crawl public docs via native blood-browser-0.1.10 (WSL2)
-.venv\Scripts\driftguard.exe crawl https://www.python-httpx.org/
-
-# Run DriftBench ablations + Migration Time Machine
-.venv\Scripts\driftguard.exe bench
-
-# Launch FastAPI backend + interactive dashboard at http://127.0.0.1:8000
-.venv\Scripts\driftguard.exe serve
 ```
 
-## Real-World Benchmarks (Apples-to-Apples)
+For containerized deployment, a non-root [Dockerfile](Dockerfile) is included.
 
-### 1. Scaled Real RAG Corpus — `2,346` Crawled Chunks (`blood-browser-0.1.10`, 49 s)
-Full crawled docs/changelogs for HTTPX, Pydantic, FastAPI, Pandas, and LangChain ([benchmarks/real_rag_ablation.json](benchmarks/real_rag_ablation.json) · [benchmarks/fast_neural_ablation.json](benchmarks/fast_neural_ablation.json) · [benchmarks/v4_storage_speed_ablation.json](benchmarks/v4_storage_speed_ablation.json) · [benchmarks/v5_loop2_ablation.json](benchmarks/v5_loop2_ablation.json)):
+## Usage
 
-**Architecture Evolution (All 25 Queries — 13 standard + 12 hard paraphrased):**
+All CLI subcommands implemented in [src/driftguard/cli.py](src/driftguard/cli.py):
 
-| Config | Vec Storage | Cold Ingest | Cached Re-Ingest | All-25 R@5 | All-25 MRR | Hard-12 MRR | Stale Rate | P95 Latency |
-|---|---|---|---|---|---|---|---|---|
-| Old `hybrid_rrf` (`rank_bm25`, no lineage) | ~3,519 KB | 6,420.5 ms | — | 0.720 | 0.612 | 0.247 | 37.33% | 726.9 ms |
-| Old `version_aware_hybrid` (`rank_bm25`) | ~3,519 KB | 6,420.5 ms | — | 0.800 | 0.717 | 0.410 | 4.00% | 288.4 ms |
-| v3 `fastembed` + unblended rerank *(rejected)* | ~3,519 KB | 247,207.4 ms | — | 0.840 | 0.689 | 0.353 | 10.67% | 1,142.6 ms |
-| v4 `potion-base-8M` + `int8` *(pre-FTS-fix)* | 595.7 KB | 4,239.9 ms | 14,404.2 ms | 0.880 | 0.682 | 0.337 | 1.33% | 14.7 ms |
-| v5 `hashed_int8` *(offline zero-download)* | 888.9 KB | 3,539.7 ms | **38.0 ms** | 0.800 | 0.693 | 0.361 | 2.67% | **14.5 ms** |
-| v5 `model2vec_potion8m_int8` | **595.7 KB** | 2,588.9 ms | **36.1 ms** | 0.880 | 0.745 | 0.469 | **0.00%** | **15.2 ms** |
-| **v5 `model2vec_potion_ret32m_int8`** *(fast winner)* | 1,182.2 KB | **760.2 ms** | **36.4 ms** | **0.920** | **0.782** | **0.545** | **0.00%** | **13.0 ms** |
-| **v5 `m2v_ret32m_int8_blended_rerank`** *(max accuracy)* | 1,182.2 KB | **760.2 ms** | **37.3 ms** | **1.000** | **0.843** | **0.674** | 2.67%\* | 450.1 ms |
-| v5 `fastembed_bge_small_int8` | 888.9 KB | 252,619.5 ms | **35.6 ms** | 0.840 | 0.762 | 0.505 | **0.00%** | 26.6 ms |
-| v5 `fastembed_bge_int8_blended_rerank` | 888.9 KB | 252,619.5 ms | 92.4 ms | 0.920 | 0.818 | 0.621 | **0.00%** | 468.4 ms |
+```powershell
+# Crawl a public doc page (uses WSL2 blood-browser or SSRF-guarded httpx fallback)
+.venv\Scripts\driftguard.exe crawl https://www.python-httpx.org/
 
-**Key measured wins from v4 → v5 (Loop 2):**
-- **`int8` scalar quantization:** `3,519.0 KB → 888.9 KB` (**3.96× smaller**) with **0.00 MRR loss** (`0.6833 → 0.6833`).
-- **Fixed $O(N^2)$ FTS5 `DELETE` scan on re-ingest:** `14,404.2 ms → 36.4 ms` (**396× faster** incremental ingest!).
-- **Retrieval-tuned `Model2Vec` (`potion-retrieval-32M`) + `int8`:** **332× faster cold ingest** than `FastEmbed` (`760 ms` vs `252.6 s`), **55.9× faster P95** than old `hybrid_rrf` (`13.0 ms` vs `726.9 ms`), and higher accuracy (`R@5 0.920`, `MRR 0.782`, `0.00%` stale).
-- **Lineage-preserving blended ONNX rerank (`pool_k=10`, `alpha=0.55`):** Turned the rejected v3 reranker into **`1.000 Recall@5` (25/25)**, **`0.843 MRR`**, **`0.674 Hard-12 MRR`**, and **2.5× faster P95** (`450.1 ms` vs `1,142.6 ms`).
+# Run migration analysis + patch proposal on a local repo or fixture
+.venv\Scripts\driftguard.exe migrate --help
 
-*\* Honest note on the `2.67%` figure in `m2v_ret32m_int8_blended_rerank`: diagnostic inspection confirmed **0 out-of-range stale-lineage hits** — the 2 flagged chunks were `fastapi 0.93.0` (the release that introduced `lifespan` in `0.90.0 → 0.115.0`) and `langchain 0.2.0` (the release that extracted `langchain_openai` in `0.1.0 → 0.3.0`), counted by strict `version != target_version` scoring.*
+# Check dependency conflicts in requirements.txt / pyproject.toml
+.venv\Scripts\driftguard.exe resolve pyproject.toml
 
-### 2. Massive Scale Stress Test — `13,260` Real Chunks (`27` Ecosystems, `145` Queries)
-Scaled **5.65×** beyond `2,346` chunks using official release notes, migration guides, and changelogs across 27 Python ecosystems (`pandas` 2,176, `fastapi` 2,023, `sqlalchemy` 2,010, `pydantic` 1,130, `python` 689, `numpy` 617, `mypy` 599, `django` 463, `scikit-learn` 446, `aiohttp` 369, `poetry` 355, `pytest` 352, `httpx` 337, +14 more; **4 real prompt-injection-flagged chunks caught**). Data: [benchmarks/v6_scale_ablation.json](benchmarks/v6_scale_ablation.json) · [benchmarks/v6_weighted_rrf_ablation.json](benchmarks/v6_weighted_rrf_ablation.json).
+# Griffe-style AST signature diff between two Python files
+.venv\Scripts\driftguard.exe api-diff old_module.py new_module.py
 
-*(FastEmbed `BAAI/bge-small-en-v1.5` CPU throughput probe: `128` chunks in `4,275 ms` → projected **`~7.4 min`** full cold ingest vs **`2.96 s`** for `Model2Vec potion-retrieval-32M` = **150× faster**!)*
+# Run DriftBench retrieval ablations + end-to-end fixture suite
+.venv\Scripts\driftguard.exe bench
 
-| Config (`int8` vectors) | Vec RAM | Cold Ingest | `orig_25` R@5 / MRR | `hard_12` R@5 / MRR | `blind_kw_60` R@5 / MRR | `blind_masked_60` R@5 / MRR | Out-of-Range Stale |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `bm25_only_no_lineage` | 4.91 MB | 19.1 s | 0.680 / 0.635 | 0.333 / 0.281 | 0.983 / 0.930 | 0.983 / 0.914 | **0.000** |
-| `hashed_int8_versionrag` | 4.91 MB | 0.1 s\* | 0.760 / 0.686 | 0.500 / 0.345 | 0.967 / 0.866 | 0.917 / 0.737 | **0.000** |
-| `potion8m_int8_versionrag` | **3.29 MB** | 2.75 s | 0.840 / 0.708 | 0.667 / 0.392 | 0.950 / 0.792 | 0.833 / 0.692 | **0.000** |
-| **`potion_ret32m_int8_versionrag`** | 6.53 MB | **2.96 s** | **0.880 / 0.770** | **0.750 / 0.522** | 0.950 / 0.825 | 0.800 / 0.671 | **0.000** |
-| **`ret32m_int8_blended_rerank_k10`** | 6.53 MB | 0.1 s\* | **0.880 / 0.804** | **0.750 / 0.591** | 0.967 / 0.865 | 0.800 / 0.749 | **0.000** |
-| **`ret32m_int8_blended_rerank_k20`** | 6.53 MB | 0.2 s\* | **0.880 / 0.778** | **0.750 / 0.537** | **1.000 / 0.935** | **0.917 / 0.847** | **0.000** |
+# Start FastAPI backend + interactive dashboard at http://127.0.0.1:8000
+.venv\Scripts\driftguard.exe serve
 
-*\* Reused on-disk content-hash SQLite store. Note: `blind_masked_60` strips identifiers/title/package from verbatim prose sentences (still favors BM25), whereas `orig_hard_12` tests true zero-keyword semantic paraphrases.*
+# Run zero-dependency JSON-RPC 2.0 stdio MCP server for editor/agent integration
+.venv\Scripts\driftguard.exe mcp
+```
 
-**What 5.65× more data actually proved & fixed:**
-- **Real distractor headroom exposed:** `ret32m + blended rerank (k=10)` dropped honestly on `orig_25` from **`1.000 → 0.880 R@5`** (`hard_12`: **`1.000 → 0.750`**), confirming `1.000` at 2,346 chunks was a small-corpus ceiling!
-- **Per-package base index cache + SQL package filter:** Fixed a real multi-version cache thrash bug in [retriever.py](src/driftguard/rag/retriever.py) (previously rebuilt `bm25s` + reloaded SQLite on every `(current_version, target_version)` pair) and pushed `package` filtering into SQL in [store.py](src/driftguard/rag/store.py) — cutting `blind_kw_60` warm P95 from **`671.5 ms → 110.2 ms` (6.1× faster!)** and cold `httpx` miss on a 13.3k-chunk DB to **`361.1 ms`**.
-- **Weighted RRF frontier (`potion-retrieval-32M`, `int8`):** Default `1.0 / 1.0` maximizes paraphrased semantic recall (`hard_12 R@5 0.750, MRR 0.537`); balanced `1.4 / 0.85` lifts `blind_kw_60` (`R@5 0.967, MRR 0.849`) and `blind_masked_60` (`R@5 0.883, MRR 0.716`) while keeping `hard_12 MRR 0.531`; `2.2 / 0.60` reaches `0.983 R@5` on both blind sets.
-- **Zero out-of-range stale lineage hits (`0.000`)** across every architecture and slice on all 145 queries!
-- **v0.7 Breakthrough — `BM25F` + Unsupervised Confidence-Gated Fusion (`adaptive_cov_z_gate`, default in `retriever.py`)** ([benchmarks/v7_fusion_ablation.json](benchmarks/v7_fusion_ablation.json) · [benchmarks/v7_adaptive_fusion_loop2.json](benchmarks/v7_adaptive_fusion_loop2.json)):
-  - Combines BM25F field weighting (`title ×2`, `API ×3`) with a zero-label statistical gate (`coverage` + BM25 peak `z-score`) that stays on `RRF(k=60)` for paraphrases and unlocks linear `min-max` gap preservation when BM25 locks on.
-  - **`13,260` chunks × `145` queries:** **`orig_25` `0.880 R@5 / 0.781 MRR`**, **`hard_12` `0.750 R@5 / 0.544 MRR`**, **`blind_kw_60` `0.983 R@5 / 0.927 MRR`**, **`blind_masked_60` `0.967 R@5 / 0.860 MRR`** — **4-slice mean `R@5 = 0.8950`, mean `MRR = 0.7781`** (**`+0.153 MRR`** over `rrf_k60` `0.6251`, and **beats the `1,504 ms` `k=20` ONNX cross-encoder** `0.8868 / 0.7743`) at **`13.3 ms P95` (`113×` faster!)**.
-- **v0.8 Sensitivity & Max-Accuracy Check** ([benchmarks/v8_sensitivity_and_rerank.json](benchmarks/v8_sensitivity_and_rerank.json)):
-  - **Broad plateau (no overfit):** Across `(cov=0.40..0.50, z=3.0..4.0)`, `orig_25` held flat at **`0.880 / 0.781`** and `hard_12` held flat at **`0.750 / 0.544`** (mean MRR `0.7644–0.7781`).
-  - **With optional Stage-2 blended ONNX rerank (`k=10`, `alpha=0.50`):** New all-time high — **`blind_kw_60 = 1.000 R@5 / 0.987 MRR`**, **`blind_masked_60 = 0.983 R@5 / 0.908 MRR`**, **4-slice mean `R@5 = 0.9033 / MRR = 0.8026`**, **`0.000` stale lineage** (`k=10` matches `k=20` at half the CPU rerank cost!).
+**Environment flags** (all optional — zero keys needed for deterministic mode):
 
-### 3. `DriftBench-Real` — `46` Mined Merged GitHub PRs (`21` Confirmed Migrations)
-Evaluated against real human-written diffs ([benchmarks/driftbench_real_prs.json](benchmarks/driftbench_real_prs.json)):
-- **Breaking-change detection rate:** **`90.48%` (19/21)** — FastAPI `100%` (12/12), Pandas `100%` (4/4), HTTPX `66.7%` (2/3), Pydantic `50%` (1/2)
-- **Deterministic LibCST target-API match:** **`90.48%` (19/21)** (up from **`33.33%` / 7/21** after adding structural `FastAPILifespanTransformer` — `12/12` FastAPI `on_event → lifespan` PRs now rewrite cleanly!)
-- **AST validity:** **`100.0%`** across all generated rewrites
-- **Failure taxonomy:** `2/21` truncated multi-line diffs / custom wrappers
-- *Honest caveat:* `DriftBench-Real` evaluates single removed diff lines wrapped in minimal parseable stubs and checks target-API token match; it does **not** run each external repo's full test suite or cross-file closure wiring.
+| Variable | Default | Purpose |
+|---|---|---|
+| `DRIFTGUARD_OPENROUTER_MODEL` | `openrouter/free` | Hosted fallback model (forced free unless paid opted in) |
+| `DRIFTGUARD_ALLOW_PAID_MODELS` | `0` | Must be explicitly set to `1` to allow non-free models |
+| `DRIFTGUARD_LLAMA_BLOOD_URL` | `http://127.0.0.1:8080/v1` | Optional local OpenAI-compatible `llama.blood` endpoint |
+| `DRIFTGUARD_DOCKER_SANDBOX` | `0` | Set `1` to require Docker `--network none` isolation (no host fallback) |
 
-### 4. `10,000 × 768-d` Scale Benchmark — Native `BloodDB v0.9.0` vs SQLite (WSL2 / Ryzen 7 7735HS)
-Reproducible script: [benchmarks/scale_10k_768d.py](benchmarks/scale_10k_768d.py) · Data: [benchmarks/scale_10k_768d.json](benchmarks/scale_10k_768d.json):
+## Benchmarks
 
-| Metric | Official BloodDB (Apple M4) | **Our Local `BloodDB v0.9.0`** | SQLite + Pure-Python Scan |
-|---|---|---|---|
-| Exact Cosine Search `p95` (10k × 768-d) | 14.08 ms | **32.80 ms** *(incl. CLI spawn)* | 574.71 ms (**17.5× slower**) |
-| Hybrid BM25 + Vector + `--where` `p95` | — | **46.53 ms** *(incl. CLI spawn)* | — |
-| Snapshot Delta (10,000 docs) | ~4,608 B | **4,546 B** *(~4.44 KiB CoW)* | metadata row |
-| DB Size (10k × 768-d + docs) | — | **32.63 MB** | 39.35 MB |
+> **Evaluation discipline:** Controlled fixture suites, RAG ablations, and real-world PR evaluations are reported separately below. **Do not conflate static AST/diff checks with runtime `pytest` verification.**
 
-### 5. CI Smoke / Regression Gate (`benchmarks/latest.json`)
-End-to-end runnable `pytest` Time Machine fixtures (`ci_eval_gate_passed: true`, **13/13** standard queries at `MRR 1.00`, `version_aware_hybrid` P95 **`4.47 ms`**):
-- `httpx-0.27-to-0.28`: `0/3` → LibCST `2/3` → Repair `3/3` (`human_approval`, `11.1 s`)
-- `pydantic-1.10-to-2.0`: `0/1` → LibCST `2/2` (`human_approval`, `6.2 s`, single pass!)
-- `fastapi-0.95-to-0.115`: `1/2` → LibCST `2/2` (`human_approval`, `8.0 s`)
+### 1. Real-World GitHub PR Benchmark — 18 Merged PRs (Static Analysis Only)
 
-## Remaining Honest Limitations
-- **Evaluation size:** 25-query real corpus ablation now hits `1.000 R@5` with blended reranking; further hyperparameter tuning on these 25 queries would overfit — next milestone is expanding to 100+ blind queries across NumPy/SQLAlchemy/Torch.
-- **Live LLM patching:** Tier-2 LLM fallback (`_extract_python_code_block`) and pre-execution CWE gating are wired, but end-to-end non-mechanical patch quality still requires a running `llama.blood` GPU server or `OPENROUTER_API_KEY`.
-- **Full-repo historical execution:** `DriftBench-Real` checks stubbed diff-line target tokens rather than spinning up isolated Docker builds of all 21 external repositories.
-- **DNS rebinding:** `validate_outbound_url` validates DNS per redirect hop; full socket-pinned IP transport would further harden against TOCTOU DNS rebinding.
+Full details: [benchmarks/real_world_report.md](benchmarks/real_world_report.md) · [benchmarks/failure_analysis.md](benchmarks/failure_analysis.md) · [benchmarks/performance_comparison.md](benchmarks/performance_comparison.md) · [benchmarks/repository_manifest.json](benchmarks/repository_manifest.json) · [benchmarks/real_world_results.json](benchmarks/real_world_results.json).
 
-## License
+- **Corpus:** 18 verified merged public GitHub PRs (`pydantic: 4`, `fastapi: 4`, `numpy: 4`, `httpx: 2`, `pandas: 2`, `sqlalchemy: 2`; `httpx` stopped at `2/4` under unauthenticated search limits).
+- **Important disclosures:**
+  - **External `pytest` suites did NOT run:** Docker Desktop's Linux engine was stopped (`blocked_docker_daemon_stopped`). `0/18` "incorrect edits" checks **AST validity and untouched context files only** — not runtime correctness.
+  - **The `frozen` split (`0.737` F1) is contaminated:** `paruff/Media-Refinery#34` (`frozen`) used `from sqlalchemy.orm import declarative_base`, which Cycle 1 added to `api_rules.py` (`TP=0 → 1`, pushing F1 from `0.667 → 0.737`). Treat the 18-PR numbers as **development evidence**, not proof of unseen generalization.
 
-MIT
+| Metric | Baseline (18 PRs) | Cycle 1 (18 PRs) | Notes |
+|---|---:|---:|---|
+| `matched_clean` | 10/18 (55.6%) | **11/18 (61.1%)** | `fastapi` 4/4, `httpx` 2/2, `sqlalchemy` 2/2, `numpy` 3/4 |
+| Detection Precision / Recall / F1 | `1.000 / 0.630 / 0.773` | **`1.000 / 0.704 / 0.826`** | Contaminated `frozen` split noted above |
+| Legacy Lines Migrated | `57/83` (68.7%) | **`58/83` (69.9%)** | Remaining gaps include shims, comments, & `np.bool = ...` stores |
+| Target Tokens Matched | `18/28` (64.3%) | **`20/28` (71.4%)** | `dev`: `11/11`, `frozen` *(contaminated)*: `9/17` |
+| AST Valid / Static Warning-Free | `100% / 94.4%` | **`100% / 94.4%`** | Static Ruff checks only (no runtime tests) |
+| API Calls / Tokens / Cost | `0 / 0 / $0.00` | **`0 / 0 / $0.00`** | 100% deterministic local pass |
+
+**Corrected Specialist Tool Comparison (Same 18 Real PRs, Same Throttled Host):**
+
+| Family | Specialist Tool | DriftGuard | Specialist | Takeaway |
+|---|---|---:|---:|---|
+| **Pydantic (4 PRs)** | `bump-pydantic==0.8.0` (`cwd=work`, `.`, 120 s timeout) | `24/42` lines (`3/11` tokens), `24.3 s` | `24/42` lines (`3/11` tokens), `235.3 s` | **Exact accuracy tie**; DriftGuard ~9.7× faster *(fixes earlier harness-bug report of `0/42`)* |
+| **NumPy (4 PRs)** | `ruff NPY001,NPY201 --fix --unsafe-fixes` | `17/20` lines (`3/3` tokens), `56.9 s` | **`18/20` lines** (`3/3` tokens), **`6.2 s`** | **Ruff is 9.1× faster** and +1 line |
+
+*(Latency note: during the isolated rerun, both DriftGuard and independent Rust binary `ruff` slowed 2.1–3.5× vs. earlier runs due to host CPU load/throttling — compare timings only within the same run state.)*
+
+### 2. Controlled Codemod Regression Suites (Dev Scores — Not Production Accuracy)
+
+| Suite | Result | Report |
+|---|---|---|
+| **52-fixture `compare_codemods.py`** (vs. `np 1.23.5/pyd 1.10.24` → `2.4.6/2.14.4`) | **`43/43` clean, `9/9` controls untouched** (specialists: `38/43`, `24/43` clean) | [compare_codemods.md](benchmarks/compare_codemods.md) |
+| **99-fixture `limits_cycle.py`** | **`99/99` match, `97/99` clean**; 52-file median `1,965 ms → 761 ms` (`-61.3%`) via plan reuse | [limits_cycle.md](benchmarks/limits_cycle.md) |
+| **24-probe `frozen_holdout.py`** *(now a dev score after `roots_property` fix)* | **`15/24` match, `13/24` clean** (up from `14/24` / `12/24`) | [frozen_holdout.md](benchmarks/frozen_holdout.md) |
+
+### 3. Version-Aware Hybrid RAG — `13,260` Clean Real Chunks (`27` Ecosystems, `145` Queries)
+
+Data: [benchmarks/v7_adaptive_fusion_loop2.json](benchmarks/v7_adaptive_fusion_loop2.json) · [benchmarks/v8_sensitivity_and_rerank.json](benchmarks/v8_sensitivity_and_rerank.json) · [benchmarks/v6_scale_ablation.json](benchmarks/v6_scale_ablation.json).
+
+- **Default (`Model2Vec potion-retrieval-32M` + `int8` + `BM25F` + `adaptive_cov_z_gate`):** `orig_25` **`0.880 R@5 / 0.781 MRR`**, `hard_12` **`0.750 / 0.544`**, `blind_kw_60` **`0.983 / 0.927`**, `blind_masked_60` **`0.967 / 0.860`** → 4-slice mean **`0.8950 R@5 / 0.7781 MRR`** at **`13.3 ms P95`** and **`0.000`** stale lineage.
+- **With optional Stage-2 ONNX rerank (`k=10`, `alpha=0.50`):** 4-slice mean **`0.9033 R@5 / 0.8026 MRR`** (`blind_kw_60 = 1.000 / 0.987`, `blind_masked_60 = 0.983 / 0.908`, `0.000` stale lineage).
+- **`int8` vector quantization:** **3.96× smaller** than float32; content-hash FTS5 incremental re-ingest **36.4 ms** on 2,346 chunks.
+- **Local `BloodDB v0.9.0` (`10k × 768-d`, WSL2):** `32.80 ms p95` exact cosine (incl. CLI spawn) vs. `574.71 ms` SQLite pure-Python scan ([benchmarks/scale_10k_768d.json](benchmarks/scale_10k_768d.json)).
+
+## Security & Isolation
+
+Full audit: [benchmarks/security_report.md](benchmarks/security_report.md) · historical report: [security_best_practices_report.md](security_best_practices_report.md).
+
+- **Secret redaction:** Both `shared_prefix` and `task_suffix` pass through `redact_secrets()` before external calls (`llama.blood` and OpenRouter). Verified via mocked regression tests in [tests/test_phase2_security_and_fixes.py](tests/test_phase2_security_and_fixes.py).
+- **Prompt-injection defense:** External docs are scanned for `BIPIA`/`SecAlign`-style patterns and wrapped in `<untrusted_doc>` delimiters.
+- **Pre-execution patch gate:** AST + regex checks flag newly introduced `eval`/`exec`/`os.system`/`shell=True`/`verify=False`/`pickle`/`yaml.load` calls and dunder traversals.
+- **Outbound SSRF guard:** Validates resolved IPs per redirect hop with bounded body caps.
+- **Automated scan results (2027-01-01):**
+  - `gitleaks detect --no-git`: **0 leaks** (1.49 MB)
+  - `ruff check --select S src`: **All checks passed**
+  - `bandit -r src` (6,549 LOC): **0 High, 0 Medium, 11 Low** (explicit argv `subprocess` calls)
+  - `pip-audit`: **1 finding** — `pillow 13.0.0` (`CVE-2026-137940`, no fix version yet; transitive only via optional `fastembed` `neural` extra)
+
+> Keep the web dashboard bound to `127.0.0.1` for local use until the remaining multi-user hardening items in [benchmarks/security_report.md](benchmarks/security_report.md) are resolved.
+
+## Known Limitations
+
+- **Unseen generalization unproven on real repos:** Both `frozen_holdout.json` (`15/24`) and the 18-PR `frozen` split (`0.737` F1) have been touched by targeted fixes. Fresh, uninspected holdout PRs are required next.
+- **Containerized `pytest` validation pending:** External repo test execution was blocked while Docker Desktop's engine was stopped.
+- **Unsupported real-world Pydantic patterns:** Dynamic `create_model(...)`, `BaseConfig` inheritance, runtime `hasattr` shims, and behavior differences (`datetime` `Z` vs `+00:00`, `Decimal` JSON formatting) are skipped or flagged for review.
+- **NumPy performance:** LibCST scope analysis is ~9× slower than Ruff on large multi-file NumPy repos; delegating pure NumPy alias rewrites to Ruff is a better production split.
+- **Multi-user server hardening backlog:** XML-escaping `<untrusted_doc>` attributes & blocking `detect_new_imports()` in `workflow.py`, redacting `/api/health` paths & bounding params in `api/app.py`, and JSON-RPC payload bounds in `mcp_server.py`.
+
+## Project Layout
+
+```text
+Elips/
+├── src/driftguard/
+│   ├── analysis/       # AST parser, RepoGraph, API rules, LibCST codemods, scoped.py
+│   ├── agents/         # MigrationWorkflow FSM & Docker/temp pytest sandbox
+│   ├── gateway/        # Prefix-ordered InferenceGateway (redaction + free-only default)
+│   ├── ingestion/      # PyPI/GitHub metadata, blood-browser adapter, corpus label guard
+│   ├── rag/            # SQLite FTS5 / BloodDB store, int8 vectors, BM25F + adaptive gate
+│   ├── api/            # FastAPI backend + dark-mode static dashboard
+│   ├── cli.py          # `driftguard` CLI entrypoint
+│   └── mcp_server.py   # Zero-dependency JSON-RPC 2.0 stdio MCP server
+├── benchmarks/         # Real-world 18-PR suite, RAG ablations, specialist comparisons & reports
+├── research/           # Sourced papers, benchmarks & OWASP agentic risk archive
+├── scripts/            # Corpus builders, PR miners & reproducible evaluation runners
+├── tests/              # 133 unit, security & regression tests
+├── ARCHITECTURE.md
+└── Dockerfile
+```
+
+## Contributing & Verification
+
+Before opening a pull request:
+
+```powershell
+.venv\Scripts\python.exe -m ruff check src tests
+.venv\Scripts\python.exe -m ruff check --select S src
+.venv\Scripts\python.exe -m pytest -q
+gitleaks detect --source . --no-banner --redact --no-git
+```
+
+Always keep evaluation splits strictly separated from development fixtures and never commit `.env`, API tokens, `.driftguard/`, or local archive bundles (`.gitignore` excludes them).
+
+## Maintainers & License
+
+- **Maintainer:** [@Vilasith-c](https://github.com/Vilasith-c) · [github.com/Vilasith-c/Elips](https://github.com/Vilasith-c/Elips)
+- **License:** MIT

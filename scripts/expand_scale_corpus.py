@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_scale_corpus import chunk_markdown, fetch_doc_safe
 
 from driftguard.config import DriftGuardConfig
+from driftguard.ingestion.corpus import validate_doc_package_label
 from driftguard.models import DocChunk
 
 EXTRA_SOURCES: list[dict[str, str]] = [
@@ -81,23 +82,33 @@ EXTRA_SOURCES: list[dict[str, str]] = [
 ]
 
 
+def source_matches_package(package: str, url: str) -> tuple[bool, str]:
+    """Reject obvious package/URL mismatches (e.g. alembic ingesting sqlalchemy changelog)."""
+    return validate_doc_package_label(package, url)
+
+
 def main() -> None:
     cfg = DriftGuardConfig()
     scale_jsonl = cfg.data_dir / "scale_corpus" / "chunks.jsonl"
     all_chunks: list[DocChunk] = []
     seen_ids: set[str] = set()
     seen_hashes: set[str] = set()
+    dropped_mislabeled = 0
 
     for line in scale_jsonl.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         ch = DocChunk.model_validate_json(line)
+        ok_label, _ = source_matches_package(ch.package, ch.source_url)
+        if not ok_label and ch.document_type != "community_note":
+            dropped_mislabeled += 1
+            continue
         seen_ids.add(ch.chunk_id)
         if ch.content_hash:
             seen_hashes.add(ch.content_hash)
         all_chunks.append(ch)
     prev_n = len(all_chunks)
-    print(f"Loaded {prev_n} chunks from {scale_jsonl}")
+    print(f"Loaded {prev_n} chunks from {scale_jsonl} (dropped {dropped_mislabeled} mislabeled)")
 
     t0 = time.perf_counter()
     page_stats: list[dict[str, Any]] = []
@@ -105,6 +116,21 @@ def main() -> None:
         futs = {pool.submit(fetch_doc_safe, src["url"], 25.0, 5_000_000): src for src in EXTRA_SOURCES}
         for fut in as_completed(futs):
             src = futs[fut]
+            ok_src, src_err = source_matches_package(src["package"], src["url"])
+            if not ok_src:
+                page_stats.append(
+                    {
+                        "url": src["url"],
+                        "package": src["package"],
+                        "backend": "rejected-label",
+                        "duration_ms": 0.0,
+                        "chars": 0,
+                        "chunks_added": 0,
+                        "error": src_err,
+                    }
+                )
+                print(f"[rejected  ] {src['package']:13s} | ERR: {src_err}")
+                continue
             md, ms, backend, err = fut.result()
             chunks = chunk_markdown(
                 md,

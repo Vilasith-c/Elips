@@ -150,7 +150,10 @@ def parse_python_file(path: Path, root: Path) -> ParsedFile:
 def scan_repository(repo_path: Path) -> list[ParsedFile]:
     """Recursively parse all Python files inside a repository."""
     parsed: list[ParsedFile] = []
+    root = repo_path.resolve()
     for path in sorted(repo_path.rglob("*.py")):
+        if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root):
+            continue
         if any(part in SKIP_DIRS for part in path.parts):
             continue
         parsed.append(parse_python_file(path, repo_path))

@@ -9,6 +9,24 @@ from driftguard.models import DocChunk
 from driftguard.security import scan_prompt_injection
 
 
+def validate_doc_package_label(package: str, source_url: str, *, document_type: str = "") -> tuple[bool, str]:
+    """Prevent mislabeled ingestion (e.g. 'alembic' tagged onto docs.sqlalchemy.org changelog)."""
+    if document_type == "community_note":
+        return True, ""
+    low_pkg = package.strip().lower().replace("_", "-")
+    low_url = source_url.strip().lower()
+    if not low_pkg:
+        return False, "empty_package"
+    if not low_url:
+        return True, ""
+    if low_pkg == "python":
+        ok = "docs.python.org" in low_url or "python/cpython" in low_url
+        return ok, "" if ok else "expected_python_docs_host"
+    if low_pkg in low_url or low_pkg.replace("-", "_") in low_url:
+        return True, ""
+    return False, f"url_does_not_reference_package:{low_pkg}"
+
+
 def _make_chunk(
     chunk_id: str,
     package: str,

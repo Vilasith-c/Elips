@@ -36,9 +36,9 @@ def _extract_python_code_block(text: str) -> str | None:
         return None
     candidate = m.group(1).strip() + "\n"
     try:
-        ast.parse(candidate)
+        compile(candidate, "<candidate>", "exec", dont_inherit=True)
         return candidate
-    except SyntaxError:
+    except (SyntaxError, ValueError, RecursionError):
         return None
 
 
@@ -69,40 +69,9 @@ def _apply_targeted_repair(
             updated = new_code
             note = "Normalized compact JSON byte assertion for HTTPX 0.28 behavior change"
 
-    # Pydantic V2 requires `class Config:` -> `model_config = ConfigDict(...)` or `@classmethod` on field_validator
-    if pkg == "pydantic":
-        if "from_attributes" not in updated and "orm_mode" in updated:
-            updated = re.sub(
-                r"class\s+Config:\s*\n\s+orm_mode\s*=\s*True",
-                "model_config = ConfigDict(from_attributes=True)",
-                updated,
-            )
-            if "ConfigDict" not in updated.splitlines()[0] and "from pydantic import" in updated:
-                updated = re.sub(
-                    r"(from pydantic import [^\n]+)",
-                    lambda m: m.group(1) if "ConfigDict" in m.group(1) else m.group(1) + ", ConfigDict",
-                    updated,
-                    count=1,
-                )
-            note = "Migrated nested class Config(orm_mode=True) to model_config = ConfigDict(from_attributes=True)"
-        elif "field_validator" in updated and "missing 1 required positional argument" in pytest_output:
-            updated = re.sub(
-                r"(@field_validator\([^\)]+\)\s*\n)(\s*)def\s+",
-                r"\1\2@classmethod\n\2def ",
-                updated,
-            )
-            note = "Added @classmethod to @field_validator for Pydantic V2 compatibility"
-
-    # Catch stray pydantic V1 validator decorator still calling `cls` without `@classmethod`
-    if pkg == "pydantic" and updated == code and "from pydantic import" in updated and "class Config:" in updated:
-        candidate = re.sub(
-            r"class\s+Config:\s*\n\s+orm_mode\s*=\s*True",
-            "model_config = ConfigDict(from_attributes=True)",
-            updated,
-        )
-        if candidate != updated:
-            updated = candidate
-            note = "Converted Config.orm_mode to ConfigDict(from_attributes=True)"
+    # Never broaden a scoped decision with a regex repair on an unrelated file.
+    if pkg in {"pydantic", "numpy"}:
+        return code, False, ""
 
     if updated != code:
         try:
@@ -138,6 +107,8 @@ class MigrationWorkflow:
         as_of_date: str | None = None,
         branch: str = "main",
         trace_id: str | None = None,
+        prepared=None,
+        snapshot=None,
     ) -> tuple[ImpactReport, list, int]:
         tid = trace_id or new_id(24)
         with self.tracer.span(
@@ -145,8 +116,8 @@ class MigrationWorkflow:
             trace_id=tid,
             attributes={"package": package, "from": current_version, "to": target_version},
         ) as sp:
-            parsed = scan_repository(repo_path)
-            findings = detect_breaking_changes(parsed, package)
+            parsed = scan_repository(repo_path) if snapshot is None else snapshot
+            findings = detect_breaking_changes(parsed, package, prepared=prepared)
             direct_files = sorted({f.file_path for f in findings})
             graph = build_dependency_graph(parsed)
             transitive, impacted_tests, g_nodes, g_edges = compute_blast_radius(graph, direct_files)
@@ -244,6 +215,9 @@ class MigrationWorkflow:
             active_branch = branch
 
         # 1. Research + Impact Analysis
+        # One immutable source snapshot and migration plan per run. Do not retain user code globally.
+        parsed = scan_repository(repo_path)
+        prepared = {}
         impact, evidence, flagged_docs = self.analyze_only(
             repo_path,
             package,
@@ -252,6 +226,8 @@ class MigrationWorkflow:
             as_of_date=as_of_date,
             branch=active_branch,
             trace_id=trace_id,
+            prepared=prepared,
+            snapshot=parsed,
         )
 
         # Build shared prefix ONCE for all agent calls (SGLang RadixAttention / llama.blood)
@@ -292,8 +268,10 @@ class MigrationWorkflow:
         patches: list[FilePatch] = []
         candidate_files: dict[str, str] = {}
         security_blocks: list[str] = []
+        manual_files = {f.file_path for f in impact.findings if not f.auto_fixable and f.package == "pydantic"}
+        for path in sorted(manual_files):
+            unresolved.append(f"Manual migration required in {path}")
         with self.tracer.span("driftguard.libcst_codemod", trace_id=trace_id):
-            parsed = scan_repository(repo_path)
             dep_graph = build_dependency_graph(parsed)
             ordered_files = topological_migration_order(dep_graph, impact.affected_files)
             pf_by_path = {pf.file_path: pf for pf in parsed}
@@ -301,7 +279,13 @@ class MigrationWorkflow:
                 pf = pf_by_path.get(fpath)
                 if pf is None:
                     continue
-                new_code, rules, ast_ok = apply_codemod(pf.source, package)
+                new_code, rules, ast_ok = apply_codemod(
+                    pf.source, package, prepared=prepared.pop(fpath, None)
+                )
+                if not ast_ok:
+                    manual_files.add(fpath)
+                    unresolved.append(f"Invalid migration skipped in {fpath}")
+                    continue
                 if new_code != pf.source:
                     patches.append(
                         FilePatch(
@@ -315,7 +299,7 @@ class MigrationWorkflow:
                         )
                     )
                     candidate_files[pf.file_path] = new_code
-                else:
+                elif fpath not in manual_files and package.lower() not in {"pydantic", "numpy"}:
                     # Hybrid Tier-2 LLM fallback (invoked only when live LLM responds cleanly)
                     gw_patch = self.gateway.complete(
                         trace_id=trace_id,
@@ -447,6 +431,9 @@ class MigrationWorkflow:
         if security_blocks:
             state = "manual_review"
             recommendation = "BLOCKED by post-patch CWE security gate — manual security review required"
+        elif manual_files:
+            state = "manual_review"
+            recommendation = "Review unsupported migration cases before merging"
         elif run_tests and tests_final is not None and tests_final.exit_code == 0 and evidence:
             state = "human_approval"
             recommendation = "Ready for human review & merge"

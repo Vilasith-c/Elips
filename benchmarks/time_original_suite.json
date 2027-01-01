@@ -1,0 +1,15 @@
+{
+  "base": "f17b37b7ebcf723aa9043343ce5b5e32e45897a3",
+  "before": {
+    "seconds": 63.471,
+    "pytest": "78 passed in 61.44s (0:01:01)",
+    "source": "c21086037e9226cb09e8ac94703e6824edcb415e60f1e98334309684ab2f65e7",
+    "tests": "ebd5a7fd6002ec9e22713aac59928e958eb756d29727eafd140eb68ff6def542"
+  },
+  "after": {
+    "seconds": 56.397,
+    "pytest": "78 passed in 54.18s",
+    "source": "dcd6f506f5e521792382294e9ef0b62d68ec294ff3e35dc04517287480929fdc",
+    "tests": "ebd5a7fd6002ec9e22713aac59928e958eb756d29727eafd140eb68ff6def542"
+  }
+}

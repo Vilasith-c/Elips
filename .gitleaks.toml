@@ -4,7 +4,7 @@ title = "DriftGuard AI Gitleaks config"
 useDefault = true
 
 [allowlist]
-description = "Ignore local virtualenvs, runtime state, caches, and local agent configs"
+description = "Ignore local virtualenvs, runtime state, and caches"
 paths = [
     '''(^|/)\.venv/''',
     '''(^|/)\.driftguard/''',
@@ -12,8 +12,4 @@ paths = [
     '''(^|/)\.pytest_cache/''',
     '''(^|/)\.ruff_cache/''',
     '''(^|/)\.mypy_cache/''',
-    '''(^|/)\.claude/''',
-    '''(^|/)\.codex/''',
-    '''(^|/)\.agents/''',
-    '''(^|/)\.roo/''',
 ]

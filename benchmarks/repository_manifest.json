@@ -1,0 +1,2214 @@
+{
+  "generated_at_utc": "2027-01-01T13:54:43Z",
+  "selection_policy": "Public merged GitHub PRs whose diff removes at least one target legacy API pattern. Stratified 50/50 split into dev and frozen unseen evaluation sets by discovery order. No human patches are exposed to DriftGuard.",
+  "container_isolation_status": "Docker Desktop CLI is installed, but dockerDesktopLinuxEngine daemon is stopped. Per security policy, external repository pytest suites are NOT executed on the host and are marked infrastructure_blocked_docker_stopped.",
+  "github_rest_api_calls_used": 18,
+  "total_eligible_prs": 18,
+  "counts_by_family": {
+    "pydantic": 4,
+    "httpx": 2,
+    "fastapi": 4,
+    "numpy": 4,
+    "pandas": 2,
+    "sqlalchemy": 2
+  },
+  "counts_by_split": {
+    "dev": 9,
+    "frozen": 9
+  },
+  "repositories": [
+    {
+      "id": "pydantic_nhatlong1_se373-mirror_26",
+      "family": "pydantic",
+      "split": "dev",
+      "repo": "nhatlong1/se373-mirror",
+      "pr_number": 26,
+      "html_url": "https://github.com/nhatlong1/se373-mirror/pull/26",
+      "title": "chore(backend): remove obsolete Pydantic v1 shims and unused aliases",
+      "merged_at": "2026-12-24T02:06:23Z",
+      "base_sha": "0d89d7f3fababc4fb0a4cab7364a9bf585055082",
+      "head_sha": "05e16611e22049e65d0945093897f5a6d29fcc33",
+      "merge_commit_sha": "fc1d796a053bf7f63e70cd4b278256b3087decc9",
+      "target_files": [
+        "backend/src/agents/uc03_agent/agent.py"
+      ],
+      "context_files": [
+        "backend/src/memory/customer_profile.py",
+        "backend/src/schemas/__init__.py"
+      ],
+      "all_pr_py_files": [
+        "backend/src/agents/uc03_agent/agent.py",
+        "backend/src/memory/customer_profile.py",
+        "backend/src/schemas/__init__.py",
+        "backend/src/schemas/db_schema.py",
+        "backend/src/security/agent_guard.py",
+        "backend/src/services/knowledge/admission.py",
+        "backend/tests/knowledge/test_admission.py",
+        "backend/tests/security/test_agent_guard.py",
+        "backend/tests/security/test_security_attack_scenarios.py"
+      ],
+      "removed_lines_by_file": {
+        "backend/src/agents/uc03_agent/agent.py": [
+          "                \"messages\": [",
+          "                    m.model_dump() if hasattr(m, \"model_dump\") else (m.dict() if hasattr(m, \"dict\") else str(m))",
+          "                    for m in final_messages",
+          "                ],",
+          "            \"messages\": [",
+          "                m.model_dump() if hasattr(m, \"model_dump\") else (m.dict() if hasattr(m, \"dict\") else str(m))",
+          "                for m in messages",
+          "            ],"
+        ]
+      },
+      "added_lines_by_file": {
+        "backend/src/agents/uc03_agent/agent.py": [
+          "                \"messages\": [m.model_dump() if hasattr(m, \"model_dump\") else str(m) for m in final_messages],",
+          "            \"messages\": [m.model_dump() if hasattr(m, \"model_dump\") else str(m) for m in messages],"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/pydantic_nhatlong1_se373-mirror_26.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/pydantic_nhatlong1_se373-mirror_26/before",
+      "after_dir": ".driftguard/real_world_bench/repos/pydantic_nhatlong1_se373-mirror_26/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "httpx_ryanspletzer_mcp-enterprise-auth_234",
+      "family": "httpx",
+      "split": "dev",
+      "repo": "ryanspletzer/mcp-enterprise-auth",
+      "pr_number": 234,
+      "html_url": "https://github.com/ryanspletzer/mcp-enterprise-auth/pull/234",
+      "title": "fix(mcp-server): build the async_client fixture on ASGITransport",
+      "merged_at": "2026-12-29T14:10:23Z",
+      "base_sha": "401e74ce867684083ad5663e71a27515442e957e",
+      "head_sha": "5c4b5fd04bbeffe12c81fa42c5e1eb696f896470",
+      "merge_commit_sha": "aae9450aed4da2dda1e13548db53c317b8fe3008",
+      "target_files": [
+        "src/mcp-server/tests/conftest.py"
+      ],
+      "context_files": [],
+      "all_pr_py_files": [
+        "src/mcp-server/tests/conftest.py"
+      ],
+      "removed_lines_by_file": {
+        "src/mcp-server/tests/conftest.py": [
+          "from httpx import AsyncClient",
+          "    async with AsyncClient(app=app, base_url=\"http://test\") as ac:"
+        ]
+      },
+      "added_lines_by_file": {
+        "src/mcp-server/tests/conftest.py": [
+          "from httpx import ASGITransport, AsyncClient",
+          "    async with AsyncClient(transport=ASGITransport(app=app), base_url=\"http://test\") as ac:"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/httpx_ryanspletzer_mcp-enterprise-auth_234.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/httpx_ryanspletzer_mcp-enterprise-auth_234/before",
+      "after_dir": ".driftguard/real_world_bench/repos/httpx_ryanspletzer_mcp-enterprise-auth_234/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "httpx_astr0n8t_tasmota-power-exporter_145",
+      "family": "httpx",
+      "split": "frozen",
+      "repo": "astr0n8t/tasmota-power-exporter",
+      "pr_number": 145,
+      "html_url": "https://github.com/astr0n8t/tasmota-power-exporter/pull/145",
+      "title": "Skip empty/non-numeric Tasmota rows instead of failing the whole scrape",
+      "merged_at": "2026-12-30T13:30:00Z",
+      "base_sha": "3bcb95953c40d661675704d983f2b09e0b717100",
+      "head_sha": "2a65ea9ebadf96602a5692c6216233a21c29358e",
+      "merge_commit_sha": "ed561d59ccccbe0e7b4a94b80794599289e093bd",
+      "target_files": [
+        "metrics_test.py"
+      ],
+      "context_files": [
+        "metrics.py"
+      ],
+      "all_pr_py_files": [
+        "metrics.py",
+        "metrics_test.py"
+      ],
+      "removed_lines_by_file": {
+        "metrics_test.py": [
+          "from httpx import AsyncClient",
+          "    async with AsyncClient(app=app, base_url=\"http://test\") as ac:",
+          "    async with AsyncClient(app=app, base_url=\"http://test\") as ac:",
+          "    async with AsyncClient(app=app, base_url=\"http://test\") as ac:",
+          "    async with AsyncClient(app=app, base_url=\"http://test\") as ac:",
+          "    async with AsyncClient(app=app, base_url=\"http://test\") as ac:"
+        ]
+      },
+      "added_lines_by_file": {
+        "metrics_test.py": [
+          "from httpx import ASGITransport, AsyncClient",
+          "    async with AsyncClient(transport=ASGITransport(app=app), base_url=\"http://test\") as ac:",
+          "    async with AsyncClient(transport=ASGITransport(app=app), base_url=\"http://test\") as ac:",
+          "    async with AsyncClient(transport=ASGITransport(app=app), base_url=\"http://test\") as ac:",
+          "    async with AsyncClient(transport=ASGITransport(app=app), base_url=\"http://test\") as ac:",
+          "    async with AsyncClient(transport=ASGITransport(app=app), base_url=\"http://test\") as ac:",
+          "",
+          "",
+          "@pytest.mark.asyncio",
+          "async def test_probe_skips_empty_and_non_numeric_rows(monkeypatch):",
+          "    async def mock_fetch(self):",
+          "        return {\"Power\": \"10 W\", \"Relay\": \"ON\", \"Voltage\": \"\"}",
+          "",
+          "    monkeypatch.setattr(\"metrics.TasmotaCollector.fetch\", mock_fetch)",
+          "",
+          "    async with AsyncClient(",
+          "        transport=ASGITransport(app=app), base_url=\"http://test\"",
+          "    ) as ac:",
+          "        response = await ac.get(\"/probe?target=192.168.1.34\")",
+          "    assert response.status_code == 200",
+          "    assert \"tasmota_power_W\" in response.text",
+          "    assert \"tasmota_relay\" not in response.text",
+          "    assert \"tasmota_voltage\" not in response.text",
+          "",
+          "",
+          "@pytest.mark.asyncio",
+          "async def test_probe_deduplicates_normalized_metric_names(monkeypatch):",
+          "    async def mock_fetch(self):",
+          "        return {\"Energy Total\": \"1 kWh\", \"Energy_Total\": \"2 kWh\"}",
+          "",
+          "    monkeypatch.setattr(\"metrics.TasmotaCollector.fetch\", mock_fetch)",
+          "",
+          "    async with AsyncClient(",
+          "        transport=ASGITransport(app=app), base_url=\"http://test\"",
+          "    ) as ac:",
+          "        response = await ac.get(\"/probe?target=192.168.1.34\")",
+          "    assert response.status_code == 200",
+          "    samples = [",
+          "        line",
+          "        for line in response.text.splitlines()",
+          "        if line.startswith(\"tasmota_energy_kWh_total{\")",
+          "    ]",
+          "    assert len(samples) == 1"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/httpx_astr0n8t_tasmota-power-exporter_145.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/httpx_astr0n8t_tasmota-power-exporter_145/before",
+      "after_dir": ".driftguard/real_world_bench/repos/httpx_astr0n8t_tasmota-power-exporter_145/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "fastapi_balakvladimir1979-lgtm_Omniy-ai_196",
+      "family": "fastapi",
+      "split": "dev",
+      "repo": "balakvladimir1979-lgtm/Omniy-ai",
+      "pr_number": 196,
+      "html_url": "https://github.com/balakvladimir1979-lgtm/Omniy-ai/pull/196",
+      "title": "Migrate background workers to FastAPI lifespan",
+      "merged_at": "2026-12-28T21:59:27Z",
+      "base_sha": "ffb4cb366c73d22451820da1bcdc7a7b37f676cc",
+      "head_sha": "32ef097e314d6848a44625835b5d277e84320373",
+      "merge_commit_sha": "f028e6feff8dc89124660bd2a0811e65a20db97d",
+      "target_files": [
+        "backend/main.py"
+      ],
+      "context_files": [
+        "backend/test_main.py"
+      ],
+      "all_pr_py_files": [
+        "backend/main.py",
+        "backend/test_main.py"
+      ],
+      "removed_lines_by_file": {
+        "backend/main.py": [
+          "app = FastAPI(title=APP_NAME, version=\"0.3.0\")",
+          "@app.on_event(\"startup\")",
+          "async def start_reminder_worker():",
+          "    app.state.reminder_worker_task = asyncio.create_task(reminder_worker())",
+          "    app.state.kernel_worker_task = asyncio.create_task(kernel_worker())",
+          "",
+          "",
+          "@app.on_event(\"shutdown\")",
+          "async def stop_reminder_worker():",
+          "    for task_name in (\"reminder_worker_task\", \"kernel_worker_task\"):",
+          "        task = getattr(app.state, task_name, None)",
+          "        if task:",
+          "            task.cancel()",
+          "            try:",
+          "                await task",
+          "            except asyncio.CancelledError:",
+          "                pass",
+          "",
+          ""
+        ]
+      },
+      "added_lines_by_file": {
+        "backend/main.py": [
+          "from contextlib import asynccontextmanager",
+          "@asynccontextmanager",
+          "async def app_lifespan(application: FastAPI):",
+          "    \"\"\"Start and stop background workers through FastAPI's supported lifespan API.\"\"\"",
+          "    application.state.reminder_worker_task = asyncio.create_task(reminder_worker())",
+          "    application.state.kernel_worker_task = asyncio.create_task(kernel_worker())",
+          "    try:",
+          "        yield",
+          "    finally:",
+          "        for task_name in (\"reminder_worker_task\", \"kernel_worker_task\"):",
+          "            task = getattr(application.state, task_name, None)",
+          "            if task:",
+          "                task.cancel()",
+          "                try:",
+          "                    await task",
+          "                except asyncio.CancelledError:",
+          "                    pass",
+          "",
+          "",
+          "app = FastAPI(title=APP_NAME, version=\"0.3.0\", lifespan=app_lifespan)"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/fastapi_balakvladimir1979-lgtm_Omniy-ai_196.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/fastapi_balakvladimir1979-lgtm_Omniy-ai_196/before",
+      "after_dir": ".driftguard/real_world_bench/repos/fastapi_balakvladimir1979-lgtm_Omniy-ai_196/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "fastapi_jonahgigi534-wq_CSI_prescence_detection_6",
+      "family": "fastapi",
+      "split": "frozen",
+      "repo": "jonahgigi534-wq/CSI_prescence_detection",
+      "pr_number": 6,
+      "html_url": "https://github.com/jonahgigi534-wq/CSI_prescence_detection/pull/6",
+      "title": "refactor: replace deprecated FastAPI startup events with lifespan",
+      "merged_at": "2026-12-27T06:07:44Z",
+      "base_sha": "f09d4f6a49ec095cdd8d37bc3f2780b1af7e0d1c",
+      "head_sha": "f0b455d8a02e23e4f96b9f2aad49863265bd4526",
+      "merge_commit_sha": "7011865966fcaca473a23bdf6e1bb2822236b111",
+      "target_files": [
+        "backend/main.py"
+      ],
+      "context_files": [],
+      "all_pr_py_files": [
+        "backend/main.py"
+      ],
+      "removed_lines_by_file": {
+        "backend/main.py": [
+          "app = FastAPI(title=\"PresenceApp API\")",
+          "@app.on_event(\"startup\")",
+          "async def startup_event():",
+          "    init_db()",
+          "    logger_instance.start()",
+          "    await bridge.start()",
+          "    await bridge.start_udp_receiver(port=5005)",
+          "",
+          "",
+          "@app.on_event(\"shutdown\")",
+          "def shutdown_event():",
+          "    logger_instance.stop()",
+          "    bridge.stop()",
+          "",
+          ""
+        ]
+      },
+      "added_lines_by_file": {
+        "backend/main.py": [
+          "from contextlib import asynccontextmanager",
+          "",
+          "",
+          "@asynccontextmanager",
+          "async def lifespan(app: FastAPI):",
+          "    init_db()",
+          "    logger_instance.start()",
+          "    await bridge.start()",
+          "    await bridge.start_udp_receiver(port=5005)",
+          "    try:",
+          "        yield",
+          "    finally:",
+          "        logger_instance.stop()",
+          "        bridge.stop()",
+          "",
+          "",
+          "app = FastAPI(title=\"PresenceApp API\", lifespan=lifespan)"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/fastapi_jonahgigi534-wq_CSI_prescence_detection_6.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/fastapi_jonahgigi534-wq_CSI_prescence_detection_6/before",
+      "after_dir": ".driftguard/real_world_bench/repos/fastapi_jonahgigi534-wq_CSI_prescence_detection_6/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "fastapi_Sanskar1724_MarginGraph_26",
+      "family": "fastapi",
+      "split": "dev",
+      "repo": "Sanskar1724/MarginGraph",
+      "pr_number": 26,
+      "html_url": "https://github.com/Sanskar1724/MarginGraph/pull/26",
+      "title": "Move service startup preload to FastAPI lifespan",
+      "merged_at": "2026-12-18T16:05:04Z",
+      "base_sha": "bd08aa7b17da2fda75a2e0ff87fd1ca091f9e94c",
+      "head_sha": "72055c15f597a43ab28e8dd0612c96d1ca67619c",
+      "merge_commit_sha": "22f7eead7b3fbd126e52c70d0d8b330c7735090c",
+      "target_files": [
+        "src/margingraph/service/app.py"
+      ],
+      "context_files": [
+        "tests/test_service.py"
+      ],
+      "all_pr_py_files": [
+        "src/margingraph/service/app.py",
+        "tests/test_service.py"
+      ],
+      "removed_lines_by_file": {
+        "src/margingraph/service/app.py": [
+          "    app = FastAPI(",
+          "        title=\"MarginGraph\",",
+          "        version=__version__,",
+          "        description=\"Margin-aware checkout add-on recommendations for retail stores.\",",
+          "    )",
+          "    app.state.svc = svc",
+          "    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=[\"*\"], allow_headers=[\"*\"])",
+          "",
+          "    @app.on_event(\"startup\")"
+        ]
+      },
+      "added_lines_by_file": {
+        "src/margingraph/service/app.py": [
+          "from contextlib import asynccontextmanager",
+          "    @asynccontextmanager",
+          "    async def lifespan(_app: FastAPI):",
+          "        preload()",
+          "        yield",
+          "",
+          "    app = FastAPI(",
+          "        title=\"MarginGraph\",",
+          "        version=__version__,",
+          "        description=\"Margin-aware checkout add-on recommendations for retail stores.\",",
+          "        lifespan=lifespan,",
+          "    )",
+          "    app.state.svc = svc",
+          "    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=[\"*\"], allow_headers=[\"*\"])",
+          ""
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/fastapi_Sanskar1724_MarginGraph_26.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/fastapi_Sanskar1724_MarginGraph_26/before",
+      "after_dir": ".driftguard/real_world_bench/repos/fastapi_Sanskar1724_MarginGraph_26/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "fastapi_oconnell-carl_lorcana-tracker_21",
+      "family": "fastapi",
+      "split": "frozen",
+      "repo": "oconnell-carl/lorcana-tracker",
+      "pr_number": 21,
+      "html_url": "https://github.com/oconnell-carl/lorcana-tracker/pull/21",
+      "title": "refactor: migrate FastAPI startup hook from on_event to lifespan",
+      "merged_at": "2026-12-16T13:42:11Z",
+      "base_sha": "a12416f2779d8d0e3f3aac32b872bee8ce5f504f",
+      "head_sha": "d2a0ec2a3316c3c007d38212b69cb7867c47be85",
+      "merge_commit_sha": "5c30ee4d4519e3d62273730f5c1ac6d952175fa7",
+      "target_files": [
+        "src/main.py"
+      ],
+      "context_files": [],
+      "all_pr_py_files": [
+        "src/main.py"
+      ],
+      "removed_lines_by_file": {
+        "src/main.py": [
+          "app = FastAPI(title=\"Lorcana Price Tracker\", version=\"0.1.0\")",
+          "@app.on_event(\"startup\")",
+          "def _startup() -> None:",
+          "    database.init_db()",
+          "    log.info(\"Database initialized at %s\", database.DB_PATH)",
+          "    if not api_mod.get_api().available:",
+          "        log.warning(\"RAPIDAPI_KEY not set; running in cached/offline mode.\")",
+          "",
+          ""
+        ]
+      },
+      "added_lines_by_file": {
+        "src/main.py": [
+          "from collections.abc import AsyncIterator",
+          "from contextlib import asynccontextmanager",
+          "@asynccontextmanager",
+          "async def lifespan(_app: FastAPI) -> AsyncIterator[None]:",
+          "    database.init_db()",
+          "    log.info(\"Database initialized at %s\", database.DB_PATH)",
+          "    if not api_mod.get_api().available:",
+          "        log.warning(\"RAPIDAPI_KEY not set; running in cached/offline mode.\")",
+          "    yield",
+          "",
+          "",
+          "app = FastAPI(title=\"Lorcana Price Tracker\", version=\"0.1.0\", lifespan=lifespan)"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/fastapi_oconnell-carl_lorcana-tracker_21.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/fastapi_oconnell-carl_lorcana-tracker_21/before",
+      "after_dir": ".driftguard/real_world_bench/repos/fastapi_oconnell-carl_lorcana-tracker_21/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "sqlalchemy_saedelbarshly_mini-RAG_18",
+      "family": "sqlalchemy",
+      "split": "dev",
+      "repo": "saedelbarshly/mini-RAG",
+      "pr_number": 18,
+      "html_url": "https://github.com/saedelbarshly/mini-RAG/pull/18",
+      "title": "Use a lifespan handler and SQLAlchemy 2.0 style models",
+      "merged_at": "2026-11-29T15:07:49Z",
+      "base_sha": "1911795e1ed835d2ef5023a2dc58eac7c653c256",
+      "head_sha": "fb514c6db3adeef0add3a2665b33043af21aec2c",
+      "merge_commit_sha": "419b77cc1b3f76fe05dfa33102646ec7f6fdc2a5",
+      "target_files": [
+        "src/models/db_schemes/minirag/schemes/minirag_base.py"
+      ],
+      "context_files": [
+        "src/main.py",
+        "src/models/db_schemes/minirag/schemes/asset.py"
+      ],
+      "all_pr_py_files": [
+        "src/main.py",
+        "src/models/db_schemes/minirag/schemes/asset.py",
+        "src/models/db_schemes/minirag/schemes/data_chunk.py",
+        "src/models/db_schemes/minirag/schemes/minirag_base.py",
+        "src/models/db_schemes/minirag/schemes/project.py",
+        "src/models/db_schemes/minirag/schemes/user.py",
+        "src/stores/vector/VectorDBFactory.py"
+      ],
+      "removed_lines_by_file": {
+        "src/models/db_schemes/minirag/schemes/minirag_base.py": [
+          "from sqlalchemy.ext.declarative import declarative_base",
+          "SQLAlchemyBase = declarative_base()"
+        ]
+      },
+      "added_lines_by_file": {
+        "src/models/db_schemes/minirag/schemes/minirag_base.py": [
+          "from sqlalchemy.orm import DeclarativeBase",
+          "",
+          "",
+          "class SQLAlchemyBase(DeclarativeBase):",
+          "    pass"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/sqlalchemy_saedelbarshly_mini-RAG_18.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/sqlalchemy_saedelbarshly_mini-RAG_18/before",
+      "after_dir": ".driftguard/real_world_bench/repos/sqlalchemy_saedelbarshly_mini-RAG_18/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "sqlalchemy_paruff_Media-Refinery_34",
+      "family": "sqlalchemy",
+      "split": "frozen",
+      "repo": "paruff/Media-Refinery",
+      "pr_number": 34,
+      "html_url": "https://github.com/paruff/Media-Refinery/pull/34",
+      "title": "Add content-based audio format detection with magic number matching and consolidate CI/CD workflows",
+      "merged_at": "2026-02-01T15:14:52Z",
+      "base_sha": "a9dd8bc2e180ada2f7be18bcdbc5873c4147fa7f",
+      "head_sha": "dfe3b06e4c721d2675cdc94043830539de66748e",
+      "merge_commit_sha": "f6e17f55c4991268ca5a1341fb2627b07a8bd4f7",
+      "target_files": [
+        "app/models/media.py"
+      ],
+      "context_files": [
+        "app/services/movie_planner.py",
+        "app/services/musicbrainz.py"
+      ],
+      "all_pr_py_files": [
+        "app/models/media.py",
+        "app/services/movie_planner.py",
+        "app/services/musicbrainz.py",
+        "app/services/reporting_service.py",
+        "app/services/tv_metadata.py",
+        "app/services/validator_service.py",
+        "app/services/vmaf_guardrail_service.py",
+        "tests/integration/conftest.py"
+      ],
+      "removed_lines_by_file": {
+        "app/models/media.py": [
+          "from sqlalchemy.orm import relationship",
+          "from sqlalchemy.orm import declarative_base",
+          "Base = declarative_base()  # type: ignore[misc, valid-type]"
+        ]
+      },
+      "added_lines_by_file": {
+        "app/models/media.py": [
+          "from sqlalchemy.orm import relationship, DeclarativeBase",
+          "",
+          "class Base(DeclarativeBase):",
+          "    \"\"\"Base class for all SQLAlchemy models.\"\"\"",
+          "    pass"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/sqlalchemy_paruff_Media-Refinery_34.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/sqlalchemy_paruff_Media-Refinery_34/before",
+      "after_dir": ".driftguard/real_world_bench/repos/sqlalchemy_paruff_Media-Refinery_34/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "pydantic_versyka-proof_pydantic-sqlalchemy_1",
+      "family": "pydantic",
+      "split": "frozen",
+      "repo": "versyka-proof/pydantic-sqlalchemy",
+      "pr_number": 1,
+      "html_url": "https://github.com/versyka-proof/pydantic-sqlalchemy/pull/1",
+      "title": "Upgrade to Pydantic 2",
+      "merged_at": "2026-12-14T23:23:04Z",
+      "base_sha": "0df8bfd3c4fd089d08f9d4e5e3e9882a509a6732",
+      "head_sha": "56de75aece1abba7707b223f492213680c49c1b5",
+      "merge_commit_sha": "efdf81108e653f56c691d36694a67411c39dcaf6",
+      "target_files": [
+        "pydantic_sqlalchemy/main.py",
+        "tests/test_pydantic_sqlalchemy.py"
+      ],
+      "context_files": [],
+      "all_pr_py_files": [
+        "pydantic_sqlalchemy/main.py",
+        "tests/test_pydantic_sqlalchemy.py"
+      ],
+      "removed_lines_by_file": {
+        "pydantic_sqlalchemy/main.py": [
+          "from typing import Container, Optional, Type",
+          "from pydantic import BaseConfig, BaseModel, create_model",
+          "class OrmConfig(BaseConfig):",
+          "    orm_mode = True",
+          "    db_model: Type, *, config: Type = OrmConfig, exclude: Container[str] = []",
+          "                fields[name] = (python_type, default)"
+        ],
+        "tests/test_pydantic_sqlalchemy.py": [
+          "    pydantic_user = PydanticUser.from_orm(user)",
+          "    data = pydantic_user.dict()",
+          "    pydantic_user_with_addresses = PydanticUserWithAddresses.from_orm(user)",
+          "    data = pydantic_user_with_addresses.dict()",
+          "    assert PydanticUser.schema() == {",
+          "            \"name\": {\"title\": \"Name\", \"type\": \"string\"},",
+          "            \"fullname\": {\"title\": \"Fullname\", \"type\": \"string\"},",
+          "            \"nickname\": {\"title\": \"Nickname\", \"type\": \"string\"},",
+          "            \"created\": {\"title\": \"Created\", \"type\": \"string\", \"format\": \"date-time\"},",
+          "            \"updated\": {\"title\": \"Updated\", \"type\": \"string\", \"format\": \"date-time\"},",
+          "    assert PydanticAddress.schema() == {",
+          "            \"user_id\": {\"title\": \"User Id\", \"type\": \"integer\"},",
+          "    class Config:",
+          "        orm_mode = True",
+          "        allow_population_by_field_name = True",
+          "",
+          "        @classmethod",
+          "        def alias_generator(cls, string: str) -> str:",
+          "            pascal_case = \"\".join(word.capitalize() for word in string.split(\"_\"))",
+          "            camel_case = pascal_case[0].lower() + pascal_case[1:]",
+          "            return camel_case",
+          "    PydanticAddress = sqlalchemy_to_pydantic(Address, config=Config)",
+          "    pydantic_user_with_addresses = PydanticUserWithAddresses.from_orm(user)",
+          "    data = pydantic_user_with_addresses.dict(by_alias=True)",
+          "    pydantic_user_with_addresses = PydanticUserWithAddresses.from_orm(user)",
+          "    data = pydantic_user_with_addresses.dict(by_alias=True)"
+        ]
+      },
+      "added_lines_by_file": {
+        "pydantic_sqlalchemy/main.py": [
+          "from typing import Any, Container, Optional, Type",
+          "from pydantic import BaseModel, ConfigDict, create_model",
+          "OrmConfig = ConfigDict(from_attributes=True)",
+          "    db_model: Type, *, config: ConfigDict = OrmConfig, exclude: Container[str] = []",
+          "                field_type: Any = python_type",
+          "                if default is None:",
+          "                    # Pydantic 2 no longer makes `X = None` implicitly Optional",
+          "                    field_type = Optional[python_type]  # type: ignore",
+          "                fields[name] = (field_type, default)"
+        ],
+        "tests/test_pydantic_sqlalchemy.py": [
+          "from pydantic import ConfigDict",
+          "    pydantic_user = PydanticUser.model_validate(user)",
+          "    data = pydantic_user.model_dump()",
+          "    pydantic_user_with_addresses = PydanticUserWithAddresses.model_validate(user)",
+          "    data = pydantic_user_with_addresses.model_dump()",
+          "    assert PydanticUser.model_json_schema() == {",
+          "            \"name\": {",
+          "                \"title\": \"Name\",",
+          "                \"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}],",
+          "                \"default\": None,",
+          "            },",
+          "            \"fullname\": {",
+          "                \"title\": \"Fullname\",",
+          "                \"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}],",
+          "                \"default\": None,",
+          "            },",
+          "            \"nickname\": {",
+          "                \"title\": \"Nickname\",",
+          "                \"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}],",
+          "                \"default\": None,",
+          "            },",
+          "            \"created\": {",
+          "                \"title\": \"Created\",",
+          "                \"anyOf\": [",
+          "                    {\"type\": \"string\", \"format\": \"date-time\"},",
+          "                    {\"type\": \"null\"},",
+          "                ],",
+          "                \"default\": None,",
+          "            },",
+          "            \"updated\": {",
+          "                \"title\": \"Updated\",",
+          "                \"anyOf\": [",
+          "                    {\"type\": \"string\", \"format\": \"date-time\"},",
+          "                    {\"type\": \"null\"},",
+          "                ],",
+          "                \"default\": None,",
+          "            },",
+          "    assert PydanticAddress.model_json_schema() == {",
+          "            \"user_id\": {",
+          "                \"title\": \"User Id\",",
+          "                \"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}],",
+          "                \"default\": None,",
+          "            },",
+          "    def alias_generator(string: str) -> str:",
+          "        pascal_case = \"\".join(word.capitalize() for word in string.split(\"_\"))",
+          "        camel_case = pascal_case[0].lower() + pascal_case[1:]",
+          "        return camel_case",
+          "",
+          "    config = ConfigDict(",
+          "        from_attributes=True,",
+          "        populate_by_name=True,",
+          "        alias_generator=alias_generator,",
+          "    )",
+          "    PydanticAddress = sqlalchemy_to_pydantic(Address, config=config)",
+          "    pydantic_user_with_addresses = PydanticUserWithAddresses.model_validate(user)",
+          "    data = pydantic_user_with_addresses.model_dump(by_alias=True)",
+          "    pydantic_user_with_addresses = PydanticUserWithAddresses.model_validate(user)",
+          "    data = pydantic_user_with_addresses.model_dump(by_alias=True)"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/pydantic_versyka-proof_pydantic-sqlalchemy_1.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/pydantic_versyka-proof_pydantic-sqlalchemy_1/before",
+      "after_dir": ".driftguard/real_world_bench/repos/pydantic_versyka-proof_pydantic-sqlalchemy_1/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "pydantic_gymhub-org_gymhub-backend_6",
+      "family": "pydantic",
+      "split": "dev",
+      "repo": "gymhub-org/gymhub-backend",
+      "pr_number": 6,
+      "html_url": "https://github.com/gymhub-org/gymhub-backend/pull/6",
+      "title": "test: fix the weight upsert test and stop deselecting it",
+      "merged_at": "2026-12-13T17:11:23Z",
+      "base_sha": "f3379436f0f1422a48867f3b069fa896baa4e26a",
+      "head_sha": "5c368e3691278b806933223f28e5155bf4ece946",
+      "merge_commit_sha": "3496ecbda0010623efcbf9852bcb3992c688f51b",
+      "target_files": [
+        "app/schemas.py",
+        "tests/test_weight.py"
+      ],
+      "context_files": [],
+      "all_pr_py_files": [
+        "app/schemas.py",
+        "tests/test_weight.py"
+      ],
+      "removed_lines_by_file": {
+        "app/schemas.py": [
+          "from pydantic import BaseModel, EmailStr, Field",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True",
+          "    class Config:",
+          "        orm_mode = True"
+        ],
+        "tests/test_weight.py": [
+          "        json={\"date\": \"2026-05-02\", \"weight_kg\": 80.0},",
+          "        json={\"date\": \"2026-05-02\", \"weight_kg\": 79.0, \"body_fat_pct\": 20.0},",
+          "    entries = [e for e in list_resp.json() if e[\"date\"] == \"2026-05-02\"]"
+        ]
+      },
+      "added_lines_by_file": {
+        "app/schemas.py": [
+          "from pydantic import BaseModel, ConfigDict, EmailStr, Field",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)",
+          "    model_config = ConfigDict(from_attributes=True)"
+        ],
+        "tests/test_weight.py": [
+          "    # Relative date: the default GET window is 90 days, so a fixed date ages out.",
+          "    from datetime import date, timedelta",
+          "",
+          "    day = (date.today() - timedelta(days=10)).isoformat()",
+          "        json={\"date\": day, \"weight_kg\": 80.0},",
+          "        json={\"date\": day, \"weight_kg\": 79.0, \"body_fat_pct\": 20.0},",
+          "    entries = [e for e in list_resp.json() if e[\"date\"] == day]"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/pydantic_gymhub-org_gymhub-backend_6.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/pydantic_gymhub-org_gymhub-backend_6/before",
+      "after_dir": ".driftguard/real_world_bench/repos/pydantic_gymhub-org_gymhub-backend_6/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "numpy_RUCAIBox_RecBole_2240",
+      "family": "numpy",
+      "split": "dev",
+      "repo": "RUCAIBox/RecBole",
+      "pr_number": 2240,
+      "html_url": "https://github.com/RUCAIBox/RecBole/pull/2240",
+      "title": "fix: drop removed NumPy aliases and the Config monkey-patch",
+      "merged_at": "2026-12-24T05:31:14Z",
+      "base_sha": "2d7158418d1181cd2b9f4fca94923d0aa96bf2ad",
+      "head_sha": "044bb5984beca1819d8a794f19502a0ef8c5f9df",
+      "merge_commit_sha": "30827a00ae9196224e31c7fb906594f4774afd9b",
+      "target_files": [
+        "recbole/config/configurator.py",
+        "recbole/data/dataset/dataset.py",
+        "recbole/data/interaction.py",
+        "recbole/evaluator/metrics.py"
+      ],
+      "context_files": [
+        "recbole/model/abstract_recommender.py",
+        "recbole/model/context_aware_recommender/ffm.py"
+      ],
+      "all_pr_py_files": [
+        "recbole/config/configurator.py",
+        "recbole/data/dataset/dataset.py",
+        "recbole/data/interaction.py",
+        "recbole/evaluator/metrics.py",
+        "recbole/model/abstract_recommender.py",
+        "recbole/model/context_aware_recommender/ffm.py",
+        "recbole/model/layers.py",
+        "recbole/trainer/hyper_tuning.py",
+        "tests/data/test_dataset.py",
+        "tests/metrics/test_topk_metrics.py"
+      ],
+      "removed_lines_by_file": {
+        "recbole/config/configurator.py": [
+          "        self.compatibility_settings()",
+          "    def compatibility_settings(self):",
+          "        import numpy as np",
+          "",
+          "        np.bool = np.bool_",
+          "        np.int = np.int_",
+          "        np.float = np.float_",
+          "        np.complex = np.complex_",
+          "        np.object = np.object_",
+          "        np.str = np.str_",
+          "        np.long = np.int_",
+          "        np.unicode = np.unicode_"
+        ],
+        "recbole/data/dataset/dataset.py": [
+          "                    dtype = np.int64 if ftype == FeatureType.TOKEN_SEQ else np.float"
+        ],
+        "recbole/data/interaction.py": [
+          "    if isinstance(elem, (float, int, np.float, np.int64)):"
+        ],
+        "recbole/evaluator/metrics.py": [
+          "        result = np.zeros_like(pos_index, dtype=np.float)",
+          "        sum_pre = np.cumsum(pre * pos_index.astype(np.float), axis=1)",
+          "        result = np.zeros_like(pos_index, dtype=np.float)",
+          "        iranks = np.zeros_like(pos_index, dtype=np.float)",
+          "        ranks = np.zeros_like(pos_index, dtype=np.float)",
+          "        non_zero_idx = np.full(len(user_len_list), True, dtype=np.bool)"
+        ]
+      },
+      "added_lines_by_file": {
+        "recbole/config/configurator.py": [],
+        "recbole/data/dataset/dataset.py": [
+          "                    dtype = np.int64 if ftype == FeatureType.TOKEN_SEQ else float"
+        ],
+        "recbole/data/interaction.py": [
+          "    if isinstance(elem, (float, int, np.floating, np.integer)):"
+        ],
+        "recbole/evaluator/metrics.py": [
+          "        result = np.zeros_like(pos_index, dtype=float)",
+          "        sum_pre = np.cumsum(pre * pos_index.astype(float), axis=1)",
+          "        result = np.zeros_like(pos_index, dtype=float)",
+          "        iranks = np.zeros_like(pos_index, dtype=float)",
+          "        ranks = np.zeros_like(pos_index, dtype=float)",
+          "        non_zero_idx = np.full(len(user_len_list), True, dtype=bool)"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/numpy_RUCAIBox_RecBole_2240.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/numpy_RUCAIBox_RecBole_2240/before",
+      "after_dir": ".driftguard/real_world_bench/repos/numpy_RUCAIBox_RecBole_2240/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "numpy_pangeo-data_climpred_984",
+      "family": "numpy",
+      "split": "frozen",
+      "repo": "pangeo-data/climpred",
+      "pr_number": 984,
+      "html_url": "https://github.com/pangeo-data/climpred/pull/984",
+      "title": "Fix bootstrap on boolean skill under NumPy 2",
+      "merged_at": "2026-12-06T09:51:49Z",
+      "base_sha": "145852a8104340131ebca33ad264d0b4a9ad9333",
+      "head_sha": "22582e93061da611844e9b7cb4926b9cffec8c77",
+      "merge_commit_sha": "fdcf69acf4a5fdf045e0ef30d5b0489d12f2351a",
+      "target_files": [
+        "src/climpred/bootstrap.py"
+      ],
+      "context_files": [
+        "src/climpred/tests/test_bootstrap.py"
+      ],
+      "all_pr_py_files": [
+        "src/climpred/bootstrap.py",
+        "src/climpred/tests/test_bootstrap.py"
+      ],
+      "removed_lines_by_file": {
+        "src/climpred/bootstrap.py": [
+          "                ds[v] = ds[v].astype(np.float_)  # fails on py>36 if boolean dtype",
+          "            ds = ds.astype(np.float_)  # fails on py>36 if boolean dtype"
+        ]
+      },
+      "added_lines_by_file": {
+        "src/climpred/bootstrap.py": [
+          "                ds[v] = ds[v].astype(np.float64)  # quantile fails on boolean dtype",
+          "            ds = ds.astype(np.float64)  # quantile fails on boolean dtype"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/numpy_pangeo-data_climpred_984.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/numpy_pangeo-data_climpred_984/before",
+      "after_dir": ".driftguard/real_world_bench/repos/numpy_pangeo-data_climpred_984/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "numpy_Farama-Foundation_Metaworld_583",
+      "family": "numpy",
+      "split": "dev",
+      "repo": "Farama-Foundation/Metaworld",
+      "pr_number": 583,
+      "html_url": "https://github.com/Farama-Foundation/Metaworld/pull/583",
+      "title": "Replace removed `np.float_` alias with `np.float64` for NumPy 2.0 compatibility",
+      "merged_at": "2026-12-04T20:19:46Z",
+      "base_sha": "d3e741d43bf31a9cf064d56e414032c9bf628df3",
+      "head_sha": "baede0ba62c4e0cdfa0810668c930f12dca9f5c8",
+      "merge_commit_sha": "524d8ccdee1fa622f1e932c0f84142412455d0df",
+      "target_files": [
+        "metaworld/utils/reward_utils.py"
+      ],
+      "context_files": [],
+      "all_pr_py_files": [
+        "metaworld/utils/reward_utils.py"
+      ],
+      "removed_lines_by_file": {
+        "metaworld/utils/reward_utils.py": [
+          "    curr: npt.NDArray[np.float_],",
+          "    zero: npt.NDArray[np.float_],",
+          "    one: npt.NDArray[np.float_],"
+        ]
+      },
+      "added_lines_by_file": {
+        "metaworld/utils/reward_utils.py": [
+          "    curr: npt.NDArray[np.float64],",
+          "    zero: npt.NDArray[np.float64],",
+          "    one: npt.NDArray[np.float64],"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/numpy_Farama-Foundation_Metaworld_583.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/numpy_Farama-Foundation_Metaworld_583/before",
+      "after_dir": ".driftguard/real_world_bench/repos/numpy_Farama-Foundation_Metaworld_583/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "numpy_leopants_carla_garage_3",
+      "family": "numpy",
+      "split": "frozen",
+      "repo": "leopants/carla_garage",
+      "pr_number": 3,
+      "html_url": "https://github.com/leopants/carla_garage/pull/3",
+      "title": "PDM-Lite data collection on CARLA 1.0",
+      "merged_at": "2026-11-22T02:12:46Z",
+      "base_sha": "0130db686acae338fb0d2de5463905141f6a7c99",
+      "head_sha": "1548805929a6e311520079e3974d4a7509b79d07",
+      "merge_commit_sha": "069437cf89bad6cad6431f520b0d520f9ebc1704",
+      "target_files": [
+        "team_code/autopilot.py"
+      ],
+      "context_files": [
+        "leaderboard_autopilot/leaderboard/envs/sensor_interface.py",
+        "scenario_runner_autopilot/no_rendering_mode.py"
+      ],
+      "all_pr_py_files": [
+        "leaderboard_autopilot/leaderboard/envs/sensor_interface.py",
+        "scenario_runner_autopilot/no_rendering_mode.py",
+        "scenario_runner_autopilot/srunner/scenariomanager/carla_data_provider.py",
+        "scenario_runner_autopilot/srunner/scenariomanager/scenarioatomics/atomic_criteria.py",
+        "scenario_runner_autopilot/srunner/scenariomanager/scenarioatomics/atomic_trigger_conditions.py",
+        "scenario_runner_autopilot/srunner/scenarios/maneuver_opposite_direction.py",
+        "scenario_runner_autopilot/srunner/tools/scenario_helper.py",
+        "team_code/autopilot.py",
+        "team_code/birds_eye_view/chauffeurnet.py",
+        "team_code/birds_eye_view/traffic_light.py",
+        "team_code/data_agent.py",
+        "team_code/privileged_route_planner.py"
+      ],
+      "removed_lines_by_file": {
+        "team_code/autopilot.py": [
+          "          if light.state == carla.libcarla.TrafficLightState.Red:",
+          "          elif light.state == carla.libcarla.TrafficLightState.Yellow:",
+          "          elif light.state == carla.libcarla.TrafficLightState.Green:",
+          "          elif light.state == carla.libcarla.TrafficLightState.Off:",
+          "    angle_degrees = np.float_(math.degrees(angle_radians))"
+        ]
+      },
+      "added_lines_by_file": {
+        "team_code/autopilot.py": [
+          "          if light.state == carla.TrafficLightState.Red:",
+          "          elif light.state == carla.TrafficLightState.Yellow:",
+          "          elif light.state == carla.TrafficLightState.Green:",
+          "          elif light.state == carla.TrafficLightState.Off:",
+          "    angle_degrees = np.float64(math.degrees(angle_radians))"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/numpy_leopants_carla_garage_3.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/numpy_leopants_carla_garage_3/before",
+      "after_dir": ".driftguard/real_world_bench/repos/numpy_leopants_carla_garage_3/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "pandas_paiml_practical-mlops-book_12",
+      "family": "pandas",
+      "split": "dev",
+      "repo": "paiml/practical-mlops-book",
+      "pr_number": 12,
+      "html_url": "https://github.com/paiml/practical-mlops-book/pull/12",
+      "title": "fix: run the CSV linters on pandas 2 and check the ONNX file first",
+      "merged_at": "2026-12-25T02:42:55Z",
+      "base_sha": "03923f5a76e23b33cb1e01eb8150a0d77252b3fc",
+      "head_sha": "d3e88d6685f5aec61755dfe07f6d679dbafe11a7",
+      "merge_commit_sha": "bfff23625034d4a4ea3800c2411f371035021665",
+      "target_files": [
+        "chapter11/linter-modularized/csv_linter/checks.py",
+        "chapter11/linter-modularized/csv_linter/main.py",
+        "chapter11/linter/csv_linter.py"
+      ],
+      "context_files": [
+        "chapter10/onnx-checker.py"
+      ],
+      "all_pr_py_files": [
+        "chapter10/onnx-checker.py",
+        "chapter11/linter-modularized/csv_linter/checks.py",
+        "chapter11/linter-modularized/csv_linter/main.py",
+        "chapter11/linter/csv_linter.py"
+      ],
+      "removed_lines_by_file": {
+        "chapter11/linter-modularized/csv_linter/checks.py": [
+          "        for column, field in row.iteritems():"
+        ],
+        "chapter11/linter-modularized/csv_linter/main.py": [
+          "#        for column, field in row.iteritems():"
+        ],
+        "chapter11/linter/csv_linter.py": [
+          "        for column, field in row.iteritems():"
+        ]
+      },
+      "added_lines_by_file": {
+        "chapter11/linter-modularized/csv_linter/checks.py": [
+          "        for column, field in row.items():"
+        ],
+        "chapter11/linter-modularized/csv_linter/main.py": [
+          "#        for column, field in row.items():"
+        ],
+        "chapter11/linter/csv_linter.py": [
+          "        for column, field in row.items():"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/pandas_paiml_practical-mlops-book_12.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/pandas_paiml_practical-mlops-book_12/before",
+      "after_dir": ".driftguard/real_world_bench/repos/pandas_paiml_practical-mlops-book_12/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "pandas_mcfadd_Job_Shop_Schedule_Problem_16",
+      "family": "pandas",
+      "split": "frozen",
+      "repo": "mcfadd/Job_Shop_Schedule_Problem",
+      "pr_number": 16,
+      "html_url": "https://github.com/mcfadd/Job_Shop_Schedule_Problem/pull/16",
+      "title": "Make JSSP install and pass its tests on Python 3.11-3.15",
+      "merged_at": "2026-12-29T00:48:41Z",
+      "base_sha": "94696af80911c80174682f97fc6f607e4c73ae54",
+      "head_sha": "238e23d880121dcc6509febbc78eaade94e1e248",
+      "merge_commit_sha": "66b5f1e5260df3fb4005eec476e66b593c841163",
+      "target_files": [
+        "JSSP/data.py",
+        "setup.py"
+      ],
+      "context_files": [
+        "JSSP/solution/_schedule_creator.py",
+        "JSSP/solver.py"
+      ],
+      "all_pr_py_files": [
+        "JSSP/data.py",
+        "JSSP/solution/_schedule_creator.py",
+        "JSSP/solver.py",
+        "setup.py",
+        "tests/unit_tests/test_makespan.py",
+        "tests/unit_tests/test_solution.py"
+      ],
+      "removed_lines_by_file": {
+        "JSSP/data.py": [
+          "        self.task_processing_times_matrix = np.full((self.total_number_of_tasks, self.total_number_of_machines), -1, dtype=np.float)",
+          "            for c, value in row.iteritems():",
+          "        self.machine_speeds = np.array([row['RunSpeed'] for i, row in machine_speeds_df.iterrows()], dtype=np.float)",
+          "                                                        dtype=np.float)"
+        ],
+        "setup.py": [
+          "#!/usr/bin/env python",
+          "import os",
+          "from pathlib import Path",
+          "from setuptools import find_packages, setup, Extension",
+          "__version__ = '2.1.0'",
+          "",
+          "README = (Path(__file__).parent / \"README.md\").read_text()",
+          "requirements_txt = Path(__file__).parent / \"requirements.txt\"",
+          "",
+          "with open(requirements_txt) as req_file:",
+          "    requirements = req_file.readlines()",
+          "",
+          "",
+          "class NumpyExtension(Extension):",
+          "    # setuptools calls this function after installing dependencies",
+          "    def _convert_pyx_sources_to_lang(self):",
+          "        import numpy",
+          "        self.include_dirs.append(numpy.get_include())",
+          "        # include libraries and compile flags if not on Windows",
+          "        if os.name != 'nt':",
+          "            self.libraries.append('m')",
+          "            self.extra_compile_args.append('-ffast-math')",
+          "        super()._convert_pyx_sources_to_lang()",
+          "",
+          "",
+          "ext_modules = [NumpyExtension('JSSP.genetic_algorithm._ga_helpers',",
+          "                              ['JSSP/genetic_algorithm/_ga_helpers.pyx']),",
+          "               NumpyExtension('JSSP.solution._makespan',",
+          "                              ['JSSP/solution/_makespan.pyx']),",
+          "               NumpyExtension('JSSP.tabu_search._generate_neighbor',",
+          "                              ['JSSP/tabu_search/_generate_neighbor.pyx'])",
+          "               ]",
+          "",
+          "setup(",
+          "    name='JSSP',",
+          "    version=__version__,",
+          "    description='Package for solving the job shop schedule problem with sequence dependent set up times.',",
+          "    author='Matt McFadden (mcfadd)',",
+          "    author_email='mrfadd8@gmail.com',",
+          "    python_requires='>=3.6.0',",
+          "    url='https://github.com/mcfadd/Job_Shop_Schedule_Problem',",
+          "    download_url='https://github.com/mcfadd/Job_Shop_Schedule_Problem/archive/' + __version__ + '.tar.gz',",
+          "    license='ISC',",
+          "    keywords=['Job Shop Schedule Problem', 'Optimization', 'Tabu Search', 'Genetic Algorithm'],",
+          "    long_description=README,",
+          "    long_description_content_type='text/markdown',",
+          "    classifiers=[",
+          "        'Development Status :: 5 - Production/Stable',",
+          "        'Intended Audience :: Developers',",
+          "        'Intended Audience :: Manufacturing',",
+          "        'Intended Audience :: Science/Research',",
+          "        'License :: OSI Approved :: ISC License (ISCL)',",
+          "        'Operating System :: POSIX',",
+          "        'Operating System :: Unix',",
+          "        'Operating System :: Microsoft :: Windows',",
+          "        'Operating System :: MacOS',",
+          "        'Programming Language :: Python :: 3 :: Only',",
+          "        'Programming Language :: Python :: 3',",
+          "        'Programming Language :: Python :: 3.6',",
+          "        'Programming Language :: Python :: 3.7',",
+          "        'Programming Language :: Cython',",
+          "        'Topic :: Scientific/Engineering :: Mathematics',",
+          "        'Topic :: Office/Business :: Scheduling',",
+          "    ],",
+          "    setup_requires=['numpy==1.16.*', 'cython==0.29.*'],",
+          "    install_requires=requirements,",
+          "    packages=find_packages(exclude=[\"*.tests\", \"*.tests.*\", \"tests.*\", \"tests\"]),",
+          "    include_package_data=True,",
+          "    ext_modules=ext_modules,",
+          ")"
+        ]
+      },
+      "added_lines_by_file": {
+        "JSSP/data.py": [
+          "        self.task_processing_times_matrix = np.full((self.total_number_of_tasks, self.total_number_of_machines), -1, dtype=np.float64)",
+          "            for c, value in row.items():",
+          "        self.machine_speeds = np.array([row['RunSpeed'] for i, row in machine_speeds_df.iterrows()], dtype=np.float64)",
+          "                                                        dtype=np.float64)"
+        ],
+        "setup.py": [
+          "\"\"\"Builds the Cython extensions. All other metadata lives in pyproject.toml.\"\"\"",
+          "from Cython.Build import cythonize",
+          "from setuptools import Extension, setup",
+          "extensions = [",
+          "    Extension(\"JSSP.genetic_algorithm._ga_helpers\", [\"JSSP/genetic_algorithm/_ga_helpers.pyx\"]),",
+          "    Extension(\"JSSP.solution._makespan\", [\"JSSP/solution/_makespan.pyx\"]),",
+          "    Extension(\"JSSP.tabu_search._generate_neighbor\", [\"JSSP/tabu_search/_generate_neighbor.pyx\"]),",
+          "]",
+          "setup(ext_modules=cythonize(extensions, language_level=\"3\"))"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/pandas_mcfadd_Job_Shop_Schedule_Problem_16.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/pandas_mcfadd_Job_Shop_Schedule_Problem_16/before",
+      "after_dir": ".driftguard/real_world_bench/repos/pandas_mcfadd_Job_Shop_Schedule_Problem_16/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    },
+    {
+      "id": "pydantic_CMSgov_bluebutton-web-server_1820",
+      "family": "pydantic",
+      "split": "frozen",
+      "repo": "CMSgov/bluebutton-web-server",
+      "pr_number": 1820,
+      "html_url": "https://github.com/CMSgov/bluebutton-web-server/pull/1820",
+      "title": "Handle multiple patient matches for token exchange and client credentials",
+      "merged_at": "2026-12-14T23:24:14Z",
+      "base_sha": "b741664c9a1d8ec4ce9e48b86ad9da84f27405cd",
+      "head_sha": "843a1a7f8e49224d4b1968fee1d4d1cbe7e85119",
+      "merge_commit_sha": "179bd2e04bd78f280108b99f21f2e822000f5f11",
+      "target_files": [
+        "apps/fhir/bluebutton/tests/test_utils.py",
+        "apps/fhir/bluebutton/utils.py"
+      ],
+      "context_files": [
+        "apps/dot_ext/tests/test_authorization_token.py",
+        "apps/dot_ext/views/authorization.py"
+      ],
+      "all_pr_py_files": [
+        "apps/dot_ext/tests/test_authorization_token.py",
+        "apps/dot_ext/views/authorization.py",
+        "apps/fhir/bluebutton/tests/test_utils.py",
+        "apps/fhir/bluebutton/utils.py"
+      ],
+      "removed_lines_by_file": {
+        "apps/fhir/bluebutton/tests/test_utils.py": [
+          "    is_patient_match_found,",
+          "class PatientMatchTestCase(BaseApiTest):",
+          "    \"\"\"",
+          "    Test cases for patient match calls to BFD in the patient match flow in the authorization process",
+          "    \"\"\"",
+          "",
+          "    def test_is_patient_match_found_successful(self):",
+          "        \"\"\"",
+          "        Test handling of different patient match response scenarios from BFD in the",
+          "        patient match flow in the authorization process",
+          "        \"\"\"",
+          "        # Simulate a patient match found scenario by creating a sample response from BFD that contains an",
+          "        # 'entry' list with more than 1 entry and the second entry being a patient resource",
+          "        with open('apps/fhir/bluebutton/tests/sample_responses/patient_match_all_response.json') as f:",
+          "            patient_bundle = json.load(f)",
+          "",
+          "        bundle = Bundle.parse_obj(patient_bundle)",
+          "        expected_patient = bundle.entry[1].resource",
+          "",
+          "        patient_match_found, patient = is_patient_match_found(patient_bundle)",
+          "",
+          "        assert patient_match_found is True",
+          "        assert patient == expected_patient",
+          "",
+          "    def test_is_patient_match_found_unsuccessful(self):",
+          "        # Simulate a no patient match found scenario by creating a sample response from BFD that contains an",
+          "        # 'entry' list with only 1 entry and no patient resources in the response",
+          "        with open('apps/fhir/bluebutton/tests/sample_responses/no_patient_match_response.json') as f:",
+          "            patient_bundle = json.load(f)",
+          "",
+          "        patient_match_found, patient = is_patient_match_found(patient_bundle)",
+          "        assert patient_match_found is False",
+          "        assert patient is None",
+          "",
+          "",
+          "    case since is_patient_match_found should be used to determine if a patient match was found and thus",
+          "        with open('apps/fhir/bluebutton/tests/sample_responses/patient_match_all_response.json') as f:",
+          "        bundle = Bundle.parse_obj(patient_bundle)",
+          "        with open('apps/fhir/bluebutton/tests/sample_responses/patient_match_all_response.json') as f:",
+          "        bundle = Bundle.parse_obj(patient_bundle)"
+        ],
+        "apps/fhir/bluebutton/utils.py": [
+          "def is_patient_match_found(response_json: Dict[str, Any]) -> tuple[bool, dict | None]:",
+          "    This is a utility function to check if a patient match is found. If a patient match is found,",
+          "    a boolean value of True will be returned. If no patient match is found, a boolean value of False will be returned.",
+          "        bool: True and the patient resource if a patient match is found, False and None otherwise",
+          "    bundle = Bundle.parse_obj(response_json)",
+          "    patient_count = 0",
+          "    patient = None",
+          "            patient_count += 1",
+          "            patient = entry.resource",
+          "    if patient_count == 1:",
+          "        return True, patient",
+          "    else:",
+          "        return False, None"
+        ]
+      },
+      "added_lines_by_file": {
+        "apps/fhir/bluebutton/tests/test_utils.py": [
+          "    get_matching_patients,",
+          "    case since get_matching_patients should be used to determine if a patient match was found and thus",
+          "        with open('apps/fhir/bluebutton/tests/sample_responses/one_patient_match_found_response.json') as f:",
+          "        bundle = Bundle.model_validate(patient_bundle)",
+          "        with open('apps/fhir/bluebutton/tests/sample_responses/one_patient_match_found_response.json') as f:",
+          "        bundle = Bundle.model_validate(patient_bundle)",
+          "",
+          "",
+          "@pytest.mark.django_db",
+          "@pytest.mark.parametrize(",
+          "    'patient_bundle_file, allow_multiple_patients, expected_patient_ids',",
+          "    [",
+          "        # Zero patient resources returns empty for any value of allow_multiple_patients",
+          "        ('no_patient_match_found_response.json', False, []),",
+          "        ('no_patient_match_found_response.json', True, []),",
+          "        # Single patient match returns patient for any value of allow_multiple_patients",
+          "        ('one_patient_match_found_response.json', False, ['-502120048']),",
+          "        ('one_patient_match_found_response.json', True, ['-502120048']),",
+          "        # Multiple patient matches returns empty list when allow_multiple_patients is False",
+          "        ('multiple_patient_matches_found_response.json', False, []),",
+          "        # Multiple patient matches found returns multiple matches when allow_multiple_patients is True",
+          "        (",
+          "            'multiple_patient_matches_found_response.json',",
+          "            True,",
+          "            ['-502120048', '12345'],",
+          "        ),",
+          "    ],",
+          ")",
+          "def test_get_matching_patients(patient_bundle_file, allow_multiple_patients, expected_patient_ids):",
+          "    \"\"\"",
+          "    Test handling of different patient match response scenarios from BFD in the",
+          "    get_matching_patients function in the authorization process. Note we are just checking",
+          "    that the returned patient IDs match the expected ones for different scenarios (not the full patient resource).",
+          "    \"\"\"",
+          "    with open(f'apps/fhir/bluebutton/tests/sample_responses/{patient_bundle_file}') as f:",
+          "        patient_bundle = json.load(f)",
+          "",
+          "    patients = get_matching_patients(patient_bundle, allow_multiple_patients)",
+          "",
+          "    assert [patient.id for patient in patients] == expected_patient_ids"
+        ],
+        "apps/fhir/bluebutton/utils.py": [
+          "def get_matching_patients(response_json: Dict[str, Any], accept_multiple_patients: bool) -> list[Patient]:",
+          "    This is a utility function to retrieve matching patients from a FHIR Bundle response.",
+          "        accept_multiple_patients: Boolean indicating if multiple patient matches are acceptable",
+          "        list[Patient]: A list of patient resources (empty if no match is found,",
+          "        or if multiple matches are found when accept_multiple_patients is False).",
+          "    bundle = Bundle.model_validate(response_json)",
+          "    patients = []",
+          "            patients.append(entry.resource)",
+          "    # If multiple patients are not acceptable, there should be at most one matching patient",
+          "    if not accept_multiple_patients and len(patients) > 1:",
+          "        return []",
+          "",
+          "    return patients"
+        ]
+      },
+      "diff_path": ".driftguard/real_world_bench/diffs/pydantic_CMSgov_bluebutton-web-server_1820.diff",
+      "before_dir": ".driftguard/real_world_bench/repos/pydantic_CMSgov_bluebutton-web-server_1820/before",
+      "after_dir": ".driftguard/real_world_bench/repos/pydantic_CMSgov_bluebutton-web-server_1820/after",
+      "container_runtime_status": "blocked_docker_daemon_stopped"
+    }
+  ],
+  "rejected_candidates": [
+    {
+      "family": "pydantic",
+      "repo": "ohdearquant/lionagi",
+      "pr": 5979,
+      "reason": "py_file_count_39"
+    },
+    {
+      "family": "pydantic",
+      "repo": "allenporter/ical",
+      "pr": 957,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Jeffallan/claude-skills",
+      "pr": 580,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "crypto-ralph/python-pulsechain",
+      "pr": 1,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "radionest/clarinet",
+      "pr": 864,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "kalaspuff/dynamoxy",
+      "pr": 414,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "parth5012/Vela",
+      "pr": 1332,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Lawyer-ray/FachuanHybridSystem",
+      "pr": 901,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "kalaspuff/dynamoxy",
+      "pr": 417,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "kyegomez/swarms",
+      "pr": 4399,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "mathisarends/z2mify",
+      "pr": 63,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "httpx",
+      "repo": "hajimemanila/devicelab",
+      "pr": 167,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "httpx",
+      "repo": "A220man/axiom-studio-145",
+      "pr": 13,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "httpx",
+      "repo": "praveshjainnn/CollabAI",
+      "pr": 25,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "NirjharJoshi/lease-lense",
+      "pr": 43,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "A220man/axiom-studio-145",
+      "pr": 12,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "httpx",
+      "repo": "alexandrerays/jira-agent-demo-api",
+      "pr": 4,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "httpx",
+      "repo": "nem-web/smart-attendance",
+      "pr": 674,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "damien-robotsix/robotsix-http",
+      "pr": 216,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "A220man/axiom-studio-145",
+      "pr": 11,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "httpx",
+      "repo": "troyan-dy/lock_service",
+      "pr": 2,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "numpy",
+      "repo": "guillaumeLepape/rubik-algorithm",
+      "pr": 149,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "Painkillerzzz/kalshi-quant-research",
+      "pr": 149,
+      "reason": "py_file_count_13"
+    },
+    {
+      "family": "numpy",
+      "repo": "aidless/paper-writing-agent",
+      "pr": 10,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "Edwardvaneechoud/Flowfile",
+      "pr": 1057,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "Painkillerzzz/kalshi-quant-research",
+      "pr": 118,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "architgore050/robo-arm",
+      "pr": 76,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "numpy",
+      "repo": "hrygo/inferbench",
+      "pr": 277,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "desboisGIT/hematite",
+      "pr": 178,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "Dyl-M/esports-data-hub",
+      "pr": 87,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "langroid/langroid",
+      "pr": 1321,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "statsmodels/statsmodels",
+      "pr": 12848,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "numpy",
+      "repo": "statsmodels/statsmodels",
+      "pr": 12865,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "numpy",
+      "repo": "statsmodels/statsmodels",
+      "pr": 12864,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "numpy",
+      "repo": "seninp/saxpy",
+      "pr": 86,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "numpy",
+      "repo": "sledilnik/zdravniki-data",
+      "pr": 107,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "NodeJSmith/claude-code-recall",
+      "pr": 313,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "itsjustFred/trading-platform",
+      "pr": 998,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "numpy",
+      "repo": "DerThorsten/emscripten-forge-recipes-v2",
+      "pr": 751,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "UtshaBasak/GNN-BERT-Music-Context-Understanding",
+      "pr": 17,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "Aniketsy/scikit-learn-stubs",
+      "pr": 52,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "meruriyei/gufa-jieping",
+      "pr": 2,
+      "reason": "py_file_count_0"
+    },
+    {
+      "family": "numpy",
+      "repo": "albertodonato/query-exporter",
+      "pr": 468,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "numpy",
+      "repo": "fsspec/gcsfs",
+      "pr": 1337,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "numpy",
+      "repo": "KasenDing/CabinRIR",
+      "pr": 495,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "numpy",
+      "repo": "ReSerendipity/IDPhoto-Mini",
+      "pr": 12,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "paiml/practical-mlops-book",
+      "pr": 12,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "mcfadd/Job_Shop_Schedule_Problem",
+      "pr": 16,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "MBKEngineers/collect",
+      "pr": 121,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "Electrostatics/osmolytes",
+      "pr": 19,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "lawrennd/snippets",
+      "pr": 108,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "byee4/enustun_nar_2024",
+      "pr": 3,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "Jayaprakash-030/VersionPilot",
+      "pr": 3,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "open-compass/VLMEvalKit",
+      "pr": 1997,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "bdebarshi2006/ThinkStats2",
+      "pr": 1,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "pmorissette/bt",
+      "pr": 693,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "byee4/enustun_nar_2024",
+      "pr": 2,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "pandas",
+      "repo": "LucasKing4546/Version-Aware-Retrieval-Augmented-Coding-Assistant",
+      "pr": 57,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "CrazyDubya/LLMFed",
+      "pr": 444,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "Zhang-huanzhi/prisk-system",
+      "pr": 63,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "taradix/taramid",
+      "pr": 150,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "MISP/OpenTAXII",
+      "pr": 21,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "alpiazza13/soccer-matches",
+      "pr": 56,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "JoichiroAkimoto/HW-Genie",
+      "pr": 238,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "uFawkes/fawkes",
+      "pr": 3022,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "uFawkes/fawkes",
+      "pr": 3021,
+      "reason": "diff_http_429_or_large"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "SI-Gen/jportal2-generator-vanguard-sqlalchemy",
+      "pr": 11,
+      "reason": "py_file_count_13"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "tetframework/tet",
+      "pr": 21,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "piyushkumarjiit/arch-indexer",
+      "pr": 140,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "sqlalchemy",
+      "repo": "devsuit-berlin/erdify",
+      "pr": 307,
+      "reason": "no_target_legacy_api_in_removed_lines"
+    },
+    {
+      "family": "pydantic",
+      "repo": "jaisato/a2a-mesh",
+      "pr": 30,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "vanesterik/fartt",
+      "pr": 209,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Light-Towers/agent-platform",
+      "pr": 185,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "openminion/openminion",
+      "pr": 528,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "DUElost/stability-test-platform",
+      "pr": 4764,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "hardikashah-eng/agent-tracer",
+      "pr": 213,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "farnalabs/farna-control",
+      "pr": 5048,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "manthanghasadiya/mcpsec",
+      "pr": 63,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "MervinPraison/PraisonAI",
+      "pr": 9029,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "MervinPraison/PraisonAI",
+      "pr": 9016,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "aristanetworks/velocloud-api-tools",
+      "pr": 544,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Xero-Team/AstrBot",
+      "pr": 55,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "inakidelamadrid/todo-agent",
+      "pr": 143,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "datachain-ai/datachain",
+      "pr": 2435,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "OWASP/Nest",
+      "pr": 6506,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "future-agi/traceAI",
+      "pr": 1133,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "kendev93/aquest",
+      "pr": 31,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "vanesterik/fartt",
+      "pr": 198,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "lumduan/settfex",
+      "pr": 139,
+      "reason": "topup_py_count_32"
+    },
+    {
+      "family": "pydantic",
+      "repo": "proto08/opendopa",
+      "pr": 220,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 12,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 11,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 10,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 9,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 8,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 7,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 6,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 4,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "Aist002/Pontia-Devops",
+      "pr": 5,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "pydantic",
+      "repo": "FireBIM-org/firebim-api-server",
+      "pr": 59,
+      "reason": "topup_diff_http_200"
+    },
+    {
+      "family": "pydantic",
+      "repo": "jiicode2/concert-tour-app",
+      "pr": 1087,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "jiicode2/concert-tour-app",
+      "pr": 849,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "jiicode2/concert-tour-app",
+      "pr": 737,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "yaswanthtechie/eaicsp-platform",
+      "pr": 187,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "s-layer/semolina",
+      "pr": 57,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "jiicode2/concert-tour-app",
+      "pr": 670,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "pydantic",
+      "repo": "sakshi10-AI/AI-Emergency-Response-System",
+      "pr": 1,
+      "reason": "topup_py_count_33"
+    },
+    {
+      "family": "pydantic",
+      "repo": "jiicode2/concert-tour-app",
+      "pr": 586,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "open-bridge-project/openbridgeserver",
+      "pr": 1620,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "A220man/axiom-studio-145",
+      "pr": 14,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "yanicklandry/fit-analyze",
+      "pr": 2,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "pipeshub-ai/pipeshub-ai",
+      "pr": 9656,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "Aquaverse/litellm",
+      "pr": 52,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "Aquaverse/litellm",
+      "pr": 53,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "angelprg/fast-api-in-depth",
+      "pr": 14,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "nem-web/smart-attendance",
+      "pr": 674,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "jaylfc/taOS",
+      "pr": 5237,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "Lodactio/odysseus-theseus",
+      "pr": 302,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "BerriAI/litellm",
+      "pr": 58472,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "langflow-ai/langflow",
+      "pr": 17397,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "langflow-ai/langflow",
+      "pr": 17399,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "Neywa-Labs/mlx-audio",
+      "pr": 1408,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "langflow-ai/langflow",
+      "pr": 17432,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "HarvardMadSys/cloud-agent",
+      "pr": 2948,
+      "reason": "topup_py_count_33"
+    },
+    {
+      "family": "httpx",
+      "repo": "protoLabsAI/protoAgent",
+      "pr": 6101,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "anurag77889/webhookforge",
+      "pr": 8,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "skyportal/skyportal",
+      "pr": 7872,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "jaisato/a2a-mesh",
+      "pr": 30,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "notdevelopers-dev/diytut",
+      "pr": 153,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "1ouxilisi/rag-agent-redteam-lab",
+      "pr": 3,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "charan-2705/AI-COMPANY-BRAIN",
+      "pr": 15,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "bytedance/deer-flow",
+      "pr": 10188,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "scop/pytekukko",
+      "pr": 578,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "IDAN2468D/wanderlust-voyage-ai",
+      "pr": 54,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "getbible/mcp",
+      "pr": 100,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "davidteather/TikTok-Api",
+      "pr": 1367,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "BerriAI/litellm",
+      "pr": 62523,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "BerriAI/litellm",
+      "pr": 61646,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "BerriAI/litellm",
+      "pr": 60012,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "BerriAI/litellm",
+      "pr": 57717,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "BerriAI/litellm",
+      "pr": 62468,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "BerriAI/litellm",
+      "pr": 61699,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "BerriAI/litellm",
+      "pr": 60257,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "ymyzk/nagoya-bus-mcp",
+      "pr": 293,
+      "reason": "topup_py_count_0"
+    },
+    {
+      "family": "httpx",
+      "repo": "JustinGOrefice/Hearth",
+      "pr": 545,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "httpx",
+      "repo": "AndyG-0/meal-planner",
+      "pr": 35,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "numpy",
+      "repo": "a11to1n3/AMBER",
+      "pr": 177,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "numpy",
+      "repo": "wai55555/ImageTaggerGUI",
+      "pr": 34,
+      "reason": "topup_no_target_legacy_api"
+    },
+    {
+      "family": "numpy",
+      "repo": "Astronomox/pyupcheck-Astronomox",
+      "pr": 37,
+      "reason": "topup_no_target_legacy_api"
+    }
+  ]
+}

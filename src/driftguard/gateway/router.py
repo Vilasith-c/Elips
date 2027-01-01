@@ -12,6 +12,14 @@ from driftguard.config import DriftGuardConfig
 from driftguard.security import redact_secrets
 from driftguard.telemetry import OTelTracer
 
+FREE_OPENROUTER_DEFAULT = "openrouter/free"
+
+
+def is_free_openrouter_model(model: str) -> bool:
+    """Return True only for OpenRouter's zero-cost router or `:free` model variants."""
+    normalized = model.strip().lower()
+    return normalized == FREE_OPENROUTER_DEFAULT or normalized.endswith(":free")
+
 
 @dataclass(slots=True)
 class GatewayResponse:
@@ -74,9 +82,12 @@ class InferenceGateway:
         cache_hit = prefix_hash in self._seen_prefixes
         self._seen_prefixes.add(prefix_hash)
 
-        raw_prompt = f"{shared_prefix}\n### TASK\n{task_suffix}"
-        redacted = redact_secrets(raw_prompt)
-        in_toks = max(1, len(redacted.text) // 4)
+        redacted_prefix = redact_secrets(shared_prefix)
+        redacted_suffix = redact_secrets(task_suffix)
+        safe_prefix = redacted_prefix.text
+        safe_suffix = redacted_suffix.text
+        total_redacted = redacted_prefix.redacted_count + redacted_suffix.redacted_count
+        in_toks = max(1, (len(safe_prefix) + len(safe_suffix) + len("\n### TASK\n")) // 4)
 
         with self.tracer.span(
             "gen_ai.chat",
@@ -85,7 +96,7 @@ class InferenceGateway:
                 "gen_ai.system": "driftguard-gateway",
                 "driftguard.prefix_hash": prefix_hash,
                 "driftguard.prefix_cache_hit": cache_hit,
-                "driftguard.redacted_secrets": redacted.redacted_count,
+                "driftguard.redacted_secrets": total_redacted,
                 "gen_ai.usage.input_tokens": in_toks,
             },
         ) as sp:
@@ -103,8 +114,8 @@ class InferenceGateway:
                             json={
                                 "model": "local",
                                 "messages": [
-                                    {"role": "system", "content": shared_prefix},
-                                    {"role": "user", "content": task_suffix},
+                                    {"role": "system", "content": safe_prefix},
+                                    {"role": "user", "content": safe_suffix},
                                 ],
                                 "max_tokens": max_tokens,
                                 "temperature": 0.0,
@@ -118,8 +129,11 @@ class InferenceGateway:
                 except (httpx.HTTPError, KeyError, IndexError):
                     content = None
 
-            # 2) Hosted coding LLM fallback via OpenRouter (only if configured)
+            # 2) Hosted coding LLM fallback via OpenRouter (free-only unless explicitly allowed)
             if content is None and self.config.openrouter_api_key:
+                selected_model = self.config.openrouter_model
+                if not self.config.allow_paid_models and not is_free_openrouter_model(selected_model):
+                    selected_model = FREE_OPENROUTER_DEFAULT
                 try:
                     with httpx.Client(timeout=30.0) as client:
                         resp = client.post(
@@ -129,10 +143,10 @@ class InferenceGateway:
                                 "Content-Type": "application/json",
                             },
                             json={
-                                "model": self.config.openrouter_model,
+                                "model": selected_model,
                                 "messages": [
-                                    {"role": "system", "content": shared_prefix},
-                                    {"role": "user", "content": task_suffix},
+                                    {"role": "system", "content": safe_prefix},
+                                    {"role": "user", "content": safe_suffix},
                                 ],
                                 "max_tokens": max_tokens,
                                 "temperature": 0.0,
@@ -142,8 +156,12 @@ class InferenceGateway:
                             data = resp.json()
                             content = data["choices"][0]["message"]["content"]
                             backend = "openrouter"
-                            model = self.config.openrouter_model
-                            cost = round((in_toks * 0.0000002) + (max(1, len(content) // 4) * 0.0000006), 6)
+                            model = selected_model
+                            cost = (
+                                0.0
+                                if is_free_openrouter_model(selected_model)
+                                else round((in_toks * 0.0000002) + (max(1, len(content) // 4) * 0.0000006), 6)
+                            )
                 except (httpx.HTTPError, KeyError, IndexError):
                     content = None
 
@@ -171,5 +189,5 @@ class InferenceGateway:
                 input_tokens_est=in_toks,
                 output_tokens_est=out_toks,
                 estimated_cost_usd=cost,
-                redacted_secrets=redacted.redacted_count,
+                redacted_secrets=total_redacted,
             )

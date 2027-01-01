@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import libcst as cst
+
 from driftguard.analysis.ast_parser import ParsedFile
+from driftguard.analysis.scoped import PreparedMigration, model_imports, needs_scope, scoped_plan
 from driftguard.models import BreakingChangeFinding, Severity
 
 
@@ -49,7 +52,12 @@ BREAKING_RULES: list[BreakingRule] = [
         old_api="Client(proxies=...)",
         new_api="Client(proxy=...)",
         match_kind="keyword_arg",
-        match_substrings=("AsyncClient(proxies=)", "Client(proxies=)", "httpx.get(proxies=)", "httpx.post(proxies=)"),
+        match_substrings=(
+            "AsyncClient(proxies=)",
+            "Client(proxies=)",
+            "httpx.get(proxies=)",
+            "httpx.post(proxies=)",
+        ),
     ),
     BreakingRule(
         rule_id="PYD-V2-PARSE-OBJ",
@@ -57,7 +65,7 @@ BREAKING_RULES: list[BreakingRule] = [
         from_version="1.10.0",
         to_version="2.0.0",
         severity="high",
-        title="Removed parse_obj() in Pydantic V2",
+        title="Deprecated parse_obj() in Pydantic V2",
         description="Use Model.model_validate(data) instead of Model.parse_obj(data).",
         old_api=".parse_obj(",
         new_api=".model_validate(",
@@ -70,7 +78,7 @@ BREAKING_RULES: list[BreakingRule] = [
         from_version="1.10.0",
         to_version="2.0.0",
         severity="high",
-        title="Removed parse_raw() in Pydantic V2",
+        title="Deprecated parse_raw() in Pydantic V2",
         description="Use Model.model_validate_json(raw) instead of Model.parse_raw(raw).",
         old_api=".parse_raw(",
         new_api=".model_validate_json(",
@@ -97,9 +105,9 @@ BREAKING_RULES: list[BreakingRule] = [
         to_version="2.0.0",
         severity="medium",
         title="Deprecated .json() in Pydantic V2",
-        description="Use model.model_dump_json() instead of model.json().",
+        description="Serialize model_dump(mode='json') using json.dumps to preserve V1 formatting.",
         old_api=".json(",
-        new_api=".model_dump_json(",
+        new_api=".model_dump(",
         match_kind="method_call",
         match_substrings=(".json",),
     ),
@@ -221,7 +229,10 @@ BREAKING_RULES: list[BreakingRule] = [
         old_api="langchain.chat_models.ChatOpenAI",
         new_api="langchain_openai.ChatOpenAI",
         match_kind="import",
-        match_substrings=("langchain.chat_models.ChatOpenAI", "langchain_community.chat_models.ChatOpenAI"),
+        match_substrings=(
+            "langchain.chat_models.ChatOpenAI",
+            "langchain_community.chat_models.ChatOpenAI",
+        ),
     ),
     BreakingRule(
         rule_id="PYD-V2-SCHEMA",
@@ -301,7 +312,10 @@ BREAKING_RULES: list[BreakingRule] = [
         old_api="declarative_base()",
         new_api="class Base(DeclarativeBase)",
         match_kind="import",
-        match_substrings=("sqlalchemy.ext.declarative.declarative_base",),
+        match_substrings=(
+            "sqlalchemy.ext.declarative.declarative_base",
+            "sqlalchemy.orm.declarative_base",
+        ),
         auto_fixable=True,
     ),
     BreakingRule(
@@ -321,38 +335,125 @@ BREAKING_RULES: list[BreakingRule] = [
 ]
 
 
+for suffix, old, new in (
+    ("ITEM", "each_item=True", "Annotated with AfterValidator"),
+    ("CONFIG-DICT", "Config", "ConfigDict"),
+    ("DEFAULT", "implicit nullable default", "explicit None default"),
+    ("CONST", "Field(const=True)", "Literal"),
+    ("ROOT", "__root__", "RootModel"),
+    ("FROM-ORM", "from_orm", "model_validate"),
+    ("REVIEW", "legacy Pydantic API", "manual migration"),
+):
+    BREAKING_RULES.append(
+        BreakingRule(
+            "PYD-V2-" + suffix,
+            "pydantic",
+            "1.10.0",
+            "2.0.0",
+            "high",
+            f"Migrate {old}",
+            f"Review {old} for {new}.",
+            old,
+            new,
+            "attribute",
+            (),
+            suffix != "REVIEW",
+        )
+    )
+BREAKING_RULES.append(
+    BreakingRule(
+        "NUMPY-2-REMOVED",
+        "numpy",
+        "1.26.0",
+        "2.0.0",
+        "high",
+        "NumPy 2 namespace removal",
+        "Use the supported NumPy spelling.",
+        "removed NumPy member",
+        "NumPy 2 equivalent",
+        "attribute",
+        (),
+    )
+)
+
+
 def detect_breaking_changes(
-    parsed_files: list[ParsedFile], package: str
+    parsed_files: list[ParsedFile],
+    package: str,
+    *,
+    prepared: dict[str, PreparedMigration] | None = None,
 ) -> list[BreakingChangeFinding]:
     """Match deterministic breaking-change rules against AST-parsed repository usages."""
     pkg = package.lower()
     active_rules = [r for r in BREAKING_RULES if r.package == pkg]
+    by_id = {r.rule_id: r for r in active_rules}
+    if pkg in {"numpy", "pydantic"}:
+        active_rules = [r for r in active_rules if r.rule_id == "PYD-V2-V1-BRIDGE"]
     findings: list[BreakingChangeFinding] = []
     seen: set[tuple[str, str, int]] = set()
 
+    models = model_imports(parsed_files) if pkg == "pydantic" and len(parsed_files) > 1 else {}
     for pf in parsed_files:
         uses_pkg = any(imp.lstrip(".").split(".")[0].lower() == pkg for imp in pf.imports)
+        if pkg in {"pydantic", "numpy"}:
+            if (not uses_pkg and pf.file_path not in models) or pf.parse_error:
+                continue
+            try:
+                events, review = [], []
+                if needs_scope(pf, pkg):
+                    code, events, review = scoped_plan(pf.source, pkg, models.get(pf.file_path))
+                    if prepared is not None:
+                        prepared[pf.file_path] = PreparedMigration(
+                            pf.source, pkg, code, tuple(events)
+                        )
+            except (cst.ParserSyntaxError, RecursionError, ValueError):
+                continue
+            for rule_id, line in sorted(set(events + review), key=lambda item: (item[1], item[0])):
+                rule = by_id[rule_id]
+                findings.append(
+                    BreakingChangeFinding(
+                        rule_id=rule_id,
+                        package=pkg,
+                        from_version=rule.from_version,
+                        to_version=rule.to_version,
+                        severity=rule.severity,
+                        title=rule.title,
+                        description=rule.description,
+                        file_path=pf.file_path,
+                        line=line,
+                        old_api=rule.old_api,
+                        new_api=rule.new_api,
+                        auto_fixable=rule.auto_fixable,
+                    )
+                )
+            if pkg == "numpy":
+                continue
         # Skip unrelated files for noisy method names like .dict/.json
         for usage in pf.usages:
             for rule in active_rules:
                 if usage.kind != rule.match_kind:
                     continue
-                if rule.rule_id in {"PYD-V2-DICT", "PYD-V2-JSON", "PYD-V2-SCHEMA", "PYD-V2-CONSTRUCT", "PANDAS-2-APPEND", "PANDAS-2-ITERITEMS", "LC-03-CHAIN-RUN"} and not uses_pkg and "model" not in usage.symbol.lower():
+                if (
+                    rule.rule_id in {"PANDAS-2-APPEND", "LC-03-CHAIN-RUN"}
+                    and not uses_pkg
+                    and "model" not in usage.symbol.lower()
+                ):
+                    continue
+                if (
+                    rule.rule_id == "PANDAS-2-ITERITEMS"
+                    and not uses_pkg
+                    and not any(
+                        tok in pf.source.lower()
+                        for tok in ("iterrows", "dataframe", "series", "pandas")
+                    )
+                ):
                     continue
                 if rule.rule_id == "LC-03-CHATOPENAI-IMPORT" and "ChatOpenAI" not in usage.symbol:
-                    continue
-                if rule.rule_id == "NUMPY-2-DEPRECATED-ALIAS":
-                    # Only exact removed aliases (not np.float64 / np.int32!)
-                    if usage.symbol not in {"np.float", "np.int", "np.bool", "np.object", "np.complex", "numpy.float", "numpy.int", "numpy.bool", "numpy.object", "numpy.complex"}:
-                        continue
-                if rule.rule_id == "PYD-V2-VALIDATOR" and "field_validator" in usage.symbol:
                     continue
                 if not uses_pkg and pkg == "httpx" and "httpx" not in usage.symbol.lower():
                     # Still allow imported AsyncClient/Client if symbol directly matches
                     if not usage.symbol.startswith(("AsyncClient(", "Client(")):
                         continue
-                if rule.rule_id == "PYD-V2-VALIDATOR" and usage.symbol.split(".")[-1] != "validator":
-                    continue
                 if rule.rule_id == "SA-20-SESSION-QUERY":
                     if not usage.symbol.endswith(".query"):
                         continue

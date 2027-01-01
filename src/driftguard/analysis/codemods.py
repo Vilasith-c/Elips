@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 
 import libcst as cst
 
+from driftguard.analysis.scoped import PreparedMigration, _safe_import_insert_index, scoped_plan
+
 
 def _call_name(func: cst.BaseExpression) -> str:
     if isinstance(func, cst.Name):
@@ -75,254 +77,6 @@ class Httpx028Transformer(cst.CSTTransformer):
         return updated_node.with_changes(args=new_args) if changed else updated_node
 
 
-@dataclass
-class PydanticV2Transformer(cst.CSTTransformer):
-    """Migrates Pydantic V1 -> V2 APIs safely with LibCST (ConfigDict, pre=True->mode='before', etc.)."""
-
-    applied_rules: list[str] = field(default_factory=list)
-    _needs_config_dict_import: bool = False
-
-    def leave_ImportFrom(
-        self, original_node: cst.ImportFrom, updated_node: cst.ImportFrom
-    ) -> cst.BaseSmallStatement:
-        if not updated_node.module or isinstance(updated_node.names, cst.ImportStar):
-            return updated_node
-        mod_name = updated_node.module.value if isinstance(updated_node.module, cst.Name) else ""
-        if mod_name != "pydantic":
-            return updated_node
-
-        new_names: list[cst.ImportAlias] = []
-        present: set[str] = set()
-        changed = False
-        for alias in updated_node.names:
-            if isinstance(alias.name, cst.Name):
-                n = alias.name.value
-                if n == "validator":
-                    new_names.append(alias.with_changes(name=cst.Name("field_validator")))
-                    present.add("field_validator")
-                    self.applied_rules.append("PYD-V2-VALIDATOR")
-                    changed = True
-                    continue
-                if n == "root_validator":
-                    new_names.append(alias.with_changes(name=cst.Name("model_validator")))
-                    present.add("model_validator")
-                    self.applied_rules.append("PYD-V2-ROOT-VALIDATOR")
-                    changed = True
-                    continue
-                present.add(n)
-            new_names.append(alias)
-        return updated_node.with_changes(names=new_names) if changed else updated_node
-
-    def leave_ClassDef(
-        self, original_node: cst.ClassDef, updated_node: cst.ClassDef
-    ) -> cst.BaseStatement:
-        """Convert simple nested `class Config:` inside a model into `model_config = ConfigDict(...)`."""
-        new_stmts: list[cst.BaseStatement] = []
-        changed = False
-        kv_map = {
-            "orm_mode": "from_attributes",
-            "allow_population_by_field_name": "populate_by_name",
-            "schema_extra": "json_schema_extra",
-            "anystr_strip_whitespace": "str_strip_whitespace",
-        }
-        for stmt in updated_node.body.body:
-            if isinstance(stmt, cst.ClassDef) and stmt.name.value == "Config":
-                args: list[cst.Arg] = []
-                all_simple = True
-                for inner in stmt.body.body:
-                    if (
-                        isinstance(inner, cst.SimpleStatementLine)
-                        and len(inner.body) == 1
-                        and isinstance(inner.body[0], cst.Assign)
-                    ):
-                        asn = inner.body[0]
-                        if len(asn.targets) == 1 and isinstance(asn.targets[0].target, cst.Name):
-                            k = asn.targets[0].target.value
-                            mapped = kv_map.get(k, k)
-                            args.append(
-                                cst.Arg(keyword=cst.Name(mapped), value=asn.value, equal=_tight_eq())
-                            )
-                            continue
-                    all_simple = False
-                    break
-                if all_simple and args:
-                    new_assign = cst.SimpleStatementLine(
-                        body=[
-                            cst.Assign(
-                                targets=[cst.AssignTarget(target=cst.Name("model_config"))],
-                                value=cst.Call(func=cst.Name("ConfigDict"), args=args),
-                            )
-                        ]
-                    )
-                    new_stmts.append(new_assign)
-                    self._needs_config_dict_import = True
-                    self.applied_rules.append("PYD-V2-CONFIG-DICT")
-                    changed = True
-                    continue
-            new_stmts.append(stmt)
-        if changed and isinstance(updated_node.body, cst.IndentedBlock):
-            return updated_node.with_changes(body=updated_node.body.with_changes(body=new_stmts))
-        return updated_node
-
-    def leave_FunctionDef(
-        self, original_node: cst.FunctionDef, updated_node: cst.FunctionDef
-    ) -> cst.BaseStatement:
-        """Convert @validator(..., pre=True) -> @field_validator(..., mode='before') + @classmethod."""
-        has_fv = False
-        has_cm = False
-        new_decs: list[cst.Decorator] = []
-        changed = False
-        for dec_node in updated_node.decorators:
-            dec = dec_node.decorator
-            if isinstance(dec, cst.Name) and dec.value == "classmethod":
-                has_cm = True
-            if isinstance(dec, cst.Call) and _call_name(dec.func) in {"validator", "root_validator"}:
-                old_name = _call_name(dec.func)
-                new_fn_name = "field_validator" if old_name == "validator" else "model_validator"
-                new_args: list[cst.Arg] = []
-                for arg in dec.args:
-                    if arg.keyword and arg.keyword.value == "pre":
-                        is_true = isinstance(arg.value, cst.Name) and arg.value.value == "True"
-                        mode_str = "'before'" if is_true else "'after'"
-                        new_args.append(
-                            arg.with_changes(
-                                keyword=cst.Name("mode"),
-                                value=cst.SimpleString(mode_str),
-                                equal=_tight_eq(),
-                            )
-                        )
-                    elif arg.keyword and arg.keyword.value == "skip_on_failure":
-                        # Dropped in Pydantic V2 model_validator
-                        continue
-                    else:
-                        new_args.append(arg)
-                rule_id = "PYD-V2-VALIDATOR" if old_name == "validator" else "PYD-V2-ROOT-VALIDATOR"
-                self.applied_rules.append(rule_id)
-                has_fv = old_name == "validator"
-                changed = True
-                new_decs.append(
-                    dec_node.with_changes(
-                        decorator=dec.with_changes(func=cst.Name(new_fn_name), args=new_args)
-                    )
-                )
-            else:
-                new_decs.append(dec_node)
-
-        if has_fv and not has_cm:
-            new_decs.append(cst.Decorator(decorator=cst.Name("classmethod")))
-            changed = True
-        return updated_node.with_changes(decorators=new_decs) if changed else updated_node
-
-    def leave_Call(self, original_node: cst.Call, updated_node: cst.Call) -> cst.BaseExpression:
-        func = updated_node.func
-        if isinstance(func, cst.Attribute):
-            method_map = {
-                "parse_obj": ("model_validate", "PYD-V2-PARSE-OBJ"),
-                "parse_raw": ("model_validate_json", "PYD-V2-PARSE-RAW"),
-                "dict": ("model_dump", "PYD-V2-DICT"),
-                "json": ("model_dump_json", "PYD-V2-JSON"),
-                "schema": ("model_json_schema", "PYD-V2-SCHEMA"),
-                "construct": ("model_construct", "PYD-V2-CONSTRUCT"),
-            }
-            mname = func.attr.value
-            if mname in method_map:
-                new_name, rule_id = method_map[mname]
-                self.applied_rules.append(rule_id)
-                return updated_node.with_changes(func=func.with_changes(attr=cst.Name(new_name)))
-        if _call_name(func) == "Field":
-            new_args = []
-            changed = False
-            for arg in updated_node.args:
-                if arg.keyword and arg.keyword.value == "regex":
-                    new_args.append(arg.with_changes(keyword=cst.Name("pattern")))
-                    self.applied_rules.append("PYD-V2-FIELD-REGEX")
-                    changed = True
-                else:
-                    new_args.append(arg)
-            if changed:
-                return updated_node.with_changes(args=new_args)
-        return updated_node
-
-    def leave_Attribute(
-        self, original_node: cst.Attribute, updated_node: cst.Attribute
-    ) -> cst.BaseExpression:
-        if updated_node.attr.value == "__fields__":
-            self.applied_rules.append("PYD-V2-FIELDS-ATTR")
-            return updated_node.with_changes(attr=cst.Name("model_fields"))
-        return updated_node
-
-    def leave_Module(self, original_node: cst.Module, updated_node: cst.Module) -> cst.Module:
-        """Ensure ConfigDict is imported when `class Config:` is rewritten to `model_config = ConfigDict(...)`."""
-        if not self._needs_config_dict_import:
-            return updated_node
-        has_config_dict = False
-        for stmt in updated_node.body:
-            if isinstance(stmt, cst.SimpleStatementLine):
-                for inner in stmt.body:
-                    if (
-                        isinstance(inner, cst.ImportFrom)
-                        and inner.module
-                        and isinstance(inner.module, cst.Name)
-                        and inner.module.value == "pydantic"
-                        and not isinstance(inner.names, cst.ImportStar)
-                    ):
-                        if any(
-                            isinstance(a.name, cst.Name) and a.name.value == "ConfigDict"
-                            for a in inner.names
-                        ):
-                            has_config_dict = True
-        if has_config_dict:
-            return updated_node
-
-        new_body: list[cst.BaseStatement] = list(updated_node.body)
-        inserted = False
-        for idx, stmt in enumerate(new_body):
-            if isinstance(stmt, cst.SimpleStatementLine) and len(stmt.body) == 1:
-                inner = stmt.body[0]
-                if (
-                    isinstance(inner, cst.ImportFrom)
-                    and inner.module
-                    and isinstance(inner.module, cst.Name)
-                    and inner.module.value == "pydantic"
-                    and not isinstance(inner.names, cst.ImportStar)
-                ):
-                    names = list(inner.names)
-                    if names and isinstance(names[-1].comma, cst.MaybeSentinel):
-                        names[-1] = names[-1].with_changes(
-                            comma=cst.Comma(whitespace_after=cst.SimpleWhitespace(" "))
-                        )
-                    names.append(cst.ImportAlias(name=cst.Name("ConfigDict")))
-                    new_body[idx] = stmt.with_changes(body=[inner.with_changes(names=tuple(names))])
-                    inserted = True
-                    break
-        if not inserted:
-            imp_pos = _safe_import_insert_index(new_body)
-            new_body.insert(imp_pos, cst.parse_statement("from pydantic import ConfigDict\n"))
-        return updated_node.with_changes(body=new_body)
-
-
-def _safe_import_insert_index(body: list[cst.BaseStatement]) -> int:
-    """Return index right after a module docstring and any `from __future__` imports."""
-    idx = 0
-    if body and isinstance(body[0], cst.SimpleStatementLine) and len(body[0].body) == 1:
-        expr = body[0].body[0]
-        if isinstance(expr, cst.Expr) and isinstance(expr.value, (cst.SimpleString, cst.ConcatenatedString)):
-            idx = 1
-    while idx < len(body):
-        stmt = body[idx]
-        if (
-            isinstance(stmt, cst.SimpleStatementLine)
-            and len(stmt.body) == 1
-            and isinstance(stmt.body[0], cst.ImportFrom)
-            and isinstance(stmt.body[0].module, cst.Name)
-            and stmt.body[0].module.value == "__future__"
-        ):
-            idx += 1
-            continue
-        break
-    return idx
-
-
 def _extract_body_stmts(func: cst.FunctionDef) -> list[cst.BaseStatement]:
     """Normalize both indented blocks and single-line suites (`async def s(): pass`) to statements."""
     if isinstance(func.body, cst.IndentedBlock):
@@ -346,11 +100,114 @@ def _extract_on_event_kind(func: cst.FunctionDef) -> tuple[str | None, str | Non
     return None, None
 
 
+def _rewrite_on_event_block(
+    stmts: list[cst.BaseStatement],
+) -> tuple[list[cst.BaseStatement], bool]:
+    """Rewrite a single startup/shutdown @app.on_event pair in a module or factory body."""
+    startups: list[tuple[int, cst.FunctionDef, str]] = []
+    shutdowns: list[tuple[int, cst.FunctionDef, str]] = []
+    has_existing_lifespan = False
+
+    for i, stmt in enumerate(stmts):
+        if isinstance(stmt, cst.SimpleStatementLine):
+            for inner in stmt.body:
+                if (
+                    isinstance(inner, cst.Assign)
+                    and isinstance(inner.value, cst.Call)
+                    and _call_name(inner.value.func) == "FastAPI"
+                    and any(a.keyword and a.keyword.value == "lifespan" for a in inner.value.args)
+                ):
+                    has_existing_lifespan = True
+        elif isinstance(stmt, cst.FunctionDef):
+            if stmt.name.value == "lifespan":
+                has_existing_lifespan = True
+            app_var, kind = _extract_on_event_kind(stmt)
+            if app_var and kind == "startup":
+                startups.append((i, stmt, app_var))
+            elif app_var and kind == "shutdown":
+                shutdowns.append((i, stmt, app_var))
+
+    if (not startups and not shutdowns) or has_existing_lifespan:
+        return stmts, False
+    # Safety: skip if multiple startup/shutdown hooks for same event (escalate to LLM/human)
+    if len(startups) > 1 or len(shutdowns) > 1:
+        return stmts, False
+
+    app_name = startups[0][2] if startups else shutdowns[0][2]
+    remove_indices = {idx for idx, _, _ in startups + shutdowns}
+    insert_at = min(remove_indices)
+
+    startup_body = _extract_body_stmts(startups[0][1]) if startups else []
+    shutdown_body = _extract_body_stmts(shutdowns[0][1]) if shutdowns else []
+    yield_stmt = cst.SimpleStatementLine(body=[cst.Expr(value=cst.Yield())])
+    lifespan_stmts = startup_body + [yield_stmt] + shutdown_body
+
+    lifespan_fn = cst.FunctionDef(
+        name=cst.Name("lifespan"),
+        params=cst.Parameters(
+            params=[
+                cst.Param(
+                    name=cst.Name(app_name),
+                    annotation=cst.Annotation(annotation=cst.Name("FastAPI")),
+                )
+            ]
+        ),
+        asynchronous=cst.Asynchronous(),
+        decorators=[cst.Decorator(decorator=cst.Name("asynccontextmanager"))],
+        body=cst.IndentedBlock(body=lifespan_stmts),
+    )
+
+    attached = False
+    new_body: list[cst.BaseStatement] = []
+    for i, stmt in enumerate(stmts):
+        if i == insert_at:
+            new_body.append(lifespan_fn)
+        if i in remove_indices:
+            continue
+        if (
+            isinstance(stmt, cst.SimpleStatementLine)
+            and len(stmt.body) == 1
+            and isinstance(stmt.body[0], cst.Assign)
+        ):
+            asn = stmt.body[0]
+            if (
+                len(asn.targets) == 1
+                and isinstance(asn.targets[0].target, cst.Name)
+                and asn.targets[0].target.value == app_name
+                and isinstance(asn.value, cst.Call)
+                and _call_name(asn.value.func) == "FastAPI"
+            ):
+                new_call = asn.value.with_changes(
+                    args=list(asn.value.args)
+                    + [cst.Arg(keyword=cst.Name("lifespan"), value=cst.Name("lifespan"), equal=_tight_eq())]
+                )
+                if not any(isinstance(b, cst.FunctionDef) and b.name.value == "lifespan" for b in new_body):
+                    new_body.append(lifespan_fn)
+                new_body.append(stmt.with_changes(body=[asn.with_changes(value=new_call)]))
+                attached = True
+                continue
+        new_body.append(stmt)
+
+    deduped: list[cst.BaseStatement] = []
+    seen_ls = False
+    for s in new_body:
+        if isinstance(s, cst.FunctionDef) and s.name.value == "lifespan":
+            if seen_ls:
+                continue
+            seen_ls = True
+        deduped.append(s)
+
+    if not attached and not any(isinstance(s, cst.FunctionDef) and s.name.value == "lifespan" for s in deduped):
+        return stmts, False
+    return deduped, True
+
+
 @dataclass
 class FastAPITransformer(cst.CSTTransformer):
     """Migrates Query/Path/Body(regex=->pattern=) AND @app.on_event('startup'/'shutdown') -> lifespan."""
 
     applied_rules: list[str] = field(default_factory=list)
+    _needs_asynccontextmanager: bool = False
 
     def leave_Call(self, original_node: cst.Call, updated_node: cst.Call) -> cst.BaseExpression:
         if _call_name(updated_node.func) not in {"Query", "Path", "Body", "Header", "Cookie"}:
@@ -366,114 +223,44 @@ class FastAPITransformer(cst.CSTTransformer):
                 new_args.append(arg)
         return updated_node.with_changes(args=new_args) if changed else updated_node
 
+    def leave_FunctionDef(
+        self, original_node: cst.FunctionDef, updated_node: cst.FunctionDef
+    ) -> cst.FunctionDef:
+        """Support FastAPI app-factory functions (e.g. def create_app(): ... @app.on_event(...))."""
+        if not isinstance(updated_node.body, cst.IndentedBlock):
+            return updated_node
+        new_stmts, changed = _rewrite_on_event_block(list(updated_node.body.body))
+        if not changed:
+            return updated_node
+        self._needs_asynccontextmanager = True
+        self.applied_rules.append("FASTAPI-ON-EVENT")
+        return updated_node.with_changes(body=updated_node.body.with_changes(body=new_stmts))
+
     def leave_Module(self, original_node: cst.Module, updated_node: cst.Module) -> cst.Module:
         """Structural AST codemod: synthesize @asynccontextmanager async def lifespan(app: FastAPI)."""
-        startups: list[tuple[int, cst.FunctionDef, str]] = []
-        shutdowns: list[tuple[int, cst.FunctionDef, str]] = []
         has_asynccontextmanager = False
-        has_existing_lifespan = False
-
-        for i, stmt in enumerate(updated_node.body):
+        for stmt in updated_node.body:
             if isinstance(stmt, cst.SimpleStatementLine):
                 for inner in stmt.body:
                     if isinstance(inner, cst.ImportFrom) and inner.module and isinstance(inner.module, cst.Name):
                         if inner.module.value == "contextlib" and not isinstance(inner.names, cst.ImportStar):
-                            if any(isinstance(a.name, cst.Name) and a.name.value == "asynccontextmanager" for a in inner.names):
+                            if any(
+                                isinstance(a.name, cst.Name) and a.name.value == "asynccontextmanager"
+                                for a in inner.names
+                            ):
                                 has_asynccontextmanager = True
-                    if isinstance(inner, cst.Assign) and isinstance(inner.value, cst.Call) and _call_name(inner.value.func) == "FastAPI":
-                        if any(a.keyword and a.keyword.value == "lifespan" for a in inner.value.args):
-                            has_existing_lifespan = True
-            elif isinstance(stmt, cst.FunctionDef):
-                if stmt.name.value == "lifespan":
-                    has_existing_lifespan = True
-                app_var, kind = _extract_on_event_kind(stmt)
-                if app_var and kind == "startup":
-                    startups.append((i, stmt, app_var))
-                elif app_var and kind == "shutdown":
-                    shutdowns.append((i, stmt, app_var))
 
-        if (not startups and not shutdowns) or has_existing_lifespan:
-            return updated_node
-        # Safety: skip if multiple startup/shutdown hooks for same event (escalate to LLM/human)
-        if len(startups) > 1 or len(shutdowns) > 1:
-            return updated_node
+        deduped, changed = _rewrite_on_event_block(list(updated_node.body))
+        if changed:
+            self._needs_asynccontextmanager = True
+            self.applied_rules.append("FASTAPI-ON-EVENT")
 
-        app_name = (startups[0][2] if startups else shutdowns[0][2])
-        remove_indices = {idx for idx, _, _ in startups + shutdowns}
-        insert_at = min(remove_indices)
-
-        startup_body = _extract_body_stmts(startups[0][1]) if startups else []
-        shutdown_body = _extract_body_stmts(shutdowns[0][1]) if shutdowns else []
-        yield_stmt = cst.SimpleStatementLine(body=[cst.Expr(value=cst.Yield())])
-        lifespan_stmts = startup_body + [yield_stmt] + shutdown_body
-
-        lifespan_fn = cst.FunctionDef(
-            name=cst.Name("lifespan"),
-            params=cst.Parameters(
-                params=[
-                    cst.Param(
-                        name=cst.Name(app_name),
-                        annotation=cst.Annotation(annotation=cst.Name("FastAPI")),
-                    )
-                ]
-            ),
-            asynchronous=cst.Asynchronous(),
-            decorators=[cst.Decorator(decorator=cst.Name("asynccontextmanager"))],
-            body=cst.IndentedBlock(body=lifespan_stmts),
-        )
-
-        # Attach lifespan=lifespan to FastAPI(...) assignment matching app_name
-        attached = False
-        new_body: list[cst.BaseStatement] = []
-        for i, stmt in enumerate(updated_node.body):
-            if i == insert_at:
-                new_body.append(lifespan_fn)
-            if i in remove_indices:
-                continue
-            if (
-                isinstance(stmt, cst.SimpleStatementLine)
-                and len(stmt.body) == 1
-                and isinstance(stmt.body[0], cst.Assign)
-            ):
-                asn = stmt.body[0]
-                if (
-                    len(asn.targets) == 1
-                    and isinstance(asn.targets[0].target, cst.Name)
-                    and asn.targets[0].target.value == app_name
-                    and isinstance(asn.value, cst.Call)
-                    and _call_name(asn.value.func) == "FastAPI"
-                ):
-                    new_call = asn.value.with_changes(
-                        args=list(asn.value.args)
-                        + [cst.Arg(keyword=cst.Name("lifespan"), value=cst.Name("lifespan"), equal=_tight_eq())]
-                    )
-                    # Ensure lifespan is defined BEFORE FastAPI(lifespan=lifespan)
-                    if not any(isinstance(b, cst.FunctionDef) and b.name.value == "lifespan" for b in new_body):
-                        new_body.append(lifespan_fn)
-                    new_body.append(stmt.with_changes(body=[asn.with_changes(value=new_call)]))
-                    attached = True
-                    continue
-            new_body.append(stmt)
-
-        # Remove duplicate lifespan if we inserted twice
-        deduped: list[cst.BaseStatement] = []
-        seen_ls = False
-        for s in new_body:
-            if isinstance(s, cst.FunctionDef) and s.name.value == "lifespan":
-                if seen_ls:
-                    continue
-                seen_ls = True
-            deduped.append(s)
-
-        if not attached and not any(isinstance(s, cst.FunctionDef) and s.name.value == "lifespan" for s in deduped):
-            return updated_node
-
-        if not has_asynccontextmanager:
+        if self._needs_asynccontextmanager and not has_asynccontextmanager:
             imp_stmt = cst.parse_statement("from contextlib import asynccontextmanager\n")
             deduped.insert(_safe_import_insert_index(deduped), imp_stmt)
+            changed = True
 
-        self.applied_rules.append("FASTAPI-ON-EVENT")
-        return updated_node.with_changes(body=deduped)
+        return updated_node.with_changes(body=deduped) if changed else updated_node
 
 
 @dataclass
@@ -513,26 +300,6 @@ class LangChainTransformer(cst.CSTTransformer):
         if mod_str in {"langchain.chat_models", "langchain_community.chat_models"} and "ChatOpenAI" in imported:
             self.applied_rules.append("LC-03-CHATOPENAI-IMPORT")
             return updated_node.with_changes(module=cst.Name("langchain_openai"))
-        return updated_node
-
-
-@dataclass
-class NumPy2Transformer(cst.CSTTransformer):
-    """Migrates removed NumPy aliases (np.float/np.int/np.bool/np.object/np.complex) -> builtins."""
-
-    applied_rules: list[str] = field(default_factory=list)
-
-    def leave_Attribute(
-        self, original_node: cst.Attribute, updated_node: cst.Attribute
-    ) -> cst.BaseExpression:
-        alias_map = {"float": "float", "int": "int", "bool": "bool", "object": "object", "complex": "complex"}
-        if (
-            isinstance(updated_node.value, cst.Name)
-            and updated_node.value.value in {"np", "numpy"}
-            and updated_node.attr.value in alias_map
-        ):
-            self.applied_rules.append("NUMPY-2-DEPRECATED-ALIAS")
-            return cst.Name(alias_map[updated_node.attr.value])
         return updated_node
 
 
@@ -704,17 +471,27 @@ def make_unified_diff(file_path: str, original: str, updated: str) -> str:
     )
 
 
-def apply_codemod(source: str, package: str) -> tuple[str, list[str], bool]:
+def apply_codemod(
+    source: str, package: str, *, imported=None, prepared: PreparedMigration | None = None
+) -> tuple[str, list[str], bool]:
     """Run LibCST codemod for a package and verify resulting Python AST validity."""
     pkg = package.lower()
+    if pkg in {"numpy", "pydantic"}:
+        try:
+            if prepared is not None and prepared.source == source and prepared.package == pkg:
+                code, events = prepared.code, prepared.events
+            else:
+                code, events, _ = scoped_plan(source, pkg, imported)
+            compile(code, "<migration>", "exec", dont_inherit=True)
+        except (SyntaxError, ValueError, RecursionError, cst.ParserSyntaxError):
+            return source, [], False
+        return code, sorted({rule for rule, _ in events}), True
     module = cst.parse_module(source)
     registry: dict[str, type[cst.CSTTransformer]] = {
         "httpx": Httpx028Transformer,
-        "pydantic": PydanticV2Transformer,
         "fastapi": FastAPITransformer,
         "pandas": Pandas2Transformer,
         "langchain": LangChainTransformer,
-        "numpy": NumPy2Transformer,
         "sqlalchemy": SQLAlchemy2Transformer,
     }
     cls = registry.get(pkg)

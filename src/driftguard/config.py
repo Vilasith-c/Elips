@@ -32,7 +32,7 @@ class DriftGuardConfig:
         default_factory=lambda: os.getenv("DRIFTGUARD_BLOODDB_BIN", "$HOME/.local/bin/blooddb")
     )
 
-    # Fast inference gateway (llama.blood / OpenRouter / deterministic local fallback)
+    # Fast inference gateway (llama.blood / OpenRouter free tier / deterministic local fallback)
     llama_blood_url: str = field(
         default_factory=lambda: os.getenv("DRIFTGUARD_LLAMA_BLOOD_URL", "http://127.0.0.1:8080/v1")
     )
@@ -43,7 +43,10 @@ class DriftGuardConfig:
         )
     )
     openrouter_model: str = field(
-        default_factory=lambda: os.getenv("DRIFTGUARD_OPENROUTER_MODEL", "qwen/qwen-2.5-coder-32b-instruct")
+        default_factory=lambda: os.getenv("DRIFTGUARD_OPENROUTER_MODEL", "openrouter/free")
+    )
+    allow_paid_models: bool = field(
+        default_factory=lambda: os.getenv("DRIFTGUARD_ALLOW_PAID_MODELS", "0") == "1"
     )
     github_token: str | None = field(default_factory=lambda: os.getenv("GITHUB_TOKEN"))
 

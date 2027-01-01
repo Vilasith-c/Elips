@@ -16,13 +16,24 @@ build/
 .driftguard/
 *.sqlite
 *.sqlite3
+*.sqlite-shm
+*.sqlite-wal
 *.db
+*.db-shm
+*.db-wal
 *.bdb
+
+# Local archives & generated bundles
+*.zip
+*.tar.gz
+*.tgz
+*.7z
 
 # Secrets & local environment files
 .env
 .env.*
 *.env
+kaggle.json
 *.pem
 *.key
 *.p12
@@ -37,7 +48,7 @@ credentials.*.json
 *.bak
 *.tmp
 
-# Local multi-agent orchestration & machine-specific editor hooks
+# Local multi-agent configs & editor hooks
 .agents/
 .claude/
 .codex/

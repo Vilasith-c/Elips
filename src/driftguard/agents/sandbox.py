@@ -44,6 +44,10 @@ def run_pytest_sandbox(
     file_overrides: dict[str, str] | None = None,
 ) -> TestRunResult:
     """Copy repo to an ephemeral temp directory, apply candidate patches, and run pytest safely."""
+    docker_exe = shutil.which("docker") if config.use_docker_sandbox else None
+    if config.use_docker_sandbox and not docker_exe:
+        return TestRunResult(errors=1, total=1, exit_code=125, sandbox_backend="docker-unavailable",
+                             stderr="Docker isolation requested but Docker is unavailable. Tests skipped.")
     t0 = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="driftguard_sbx_") as tmp:
         work = Path(tmp) / "repo"
@@ -69,7 +73,7 @@ def run_pytest_sandbox(
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(code, encoding="utf-8")
 
-        if config.use_docker_sandbox and (docker_exe := shutil.which("docker")):
+        if docker_exe:
             backend = "docker-isolated"
             cmd = [
                 docker_exe,
@@ -77,6 +81,8 @@ def run_pytest_sandbox(
                 "--rm",
                 "--network",
                 "none",
+                "--security-opt",
+                "no-new-privileges",
                 "--cap-drop",
                 "ALL",
                 "--pids-limit",
