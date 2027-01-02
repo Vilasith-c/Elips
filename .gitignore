@@ -62,3 +62,25 @@ scripts/run_coagents.py
 # OS / editor
 .DS_Store
 Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+.coverage*
+htmlcov/
+.aws/
+.ssh/
+.envrc
+*.sqlite3-*
+*.db-journal
+
+# Private design notes, audits, experiments and generated reports
+/ARCHITECTURE.md
+/ELIPS_VISUAL_GUIDE.md
+/security_best_practices_report.md
+/research/
+/benchmarks/
+/scripts/
+/private/
+/reports/
+/README.internal.md

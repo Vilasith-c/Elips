@@ -1,0 +1,11 @@
+# Only send application files and installation metadata to the builder.
+**
+!README.md
+!pyproject.toml
+!src/
+!src/driftguard/
+!src/driftguard/**/*.py
+!src/driftguard/api/static/
+!src/driftguard/api/static/*.html
+!src/driftguard/api/static/*.css
+!src/driftguard/api/static/*.js
